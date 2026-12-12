@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>KalenderStudio — Studio Kalender Estetik &amp; Siap Cetak</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & VARIABEL TEMA UI (SOFT-EMBOSS / NEUMORPHIC MONOKROM)
+       ========================================================================== */
+    :root {
+      --bg-app: #e7eaef;
+      --bg-panel: #eceff4;
+      --bg-input: #e2e6ec;
+      --text-primary: #1a1e24;
+      --text-secondary: #535c68;
+      --text-muted: #7f8997;
+      --accent: #1e232a;
+      --accent-contrast: #f8fafc;
+      --border-subtle: rgba(255, 255, 255, 0.72);
+      --border-dark: rgba(163, 174, 190, 0.42);
+      --shadow-raised: 6px 6px 14px #c8cdd6, -6px -6px 14px #ffffff;
+      --shadow-raised-sm: 3px 3px 8px #cbd0d9, -3px -3px 8px #ffffff;
+      --shadow-inset: inset 3px 3px 7px #c5cbd4, inset -3px -3px 7px #ffffff;
+      --shadow-paper: 0 22px 54px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #16181c;
+      --bg-panel: #1d2025;
+      --bg-input: #17191d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #9aa3b2;
+      --text-muted: #646e7d;
+      --accent: #e2e8f0;
+      --accent-contrast: #111317;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-dark: rgba(0, 0, 0, 0.48);
+      --shadow-raised: 6px 6px 14px #101215, -6px -6px 14px #282c33;
+      --shadow-raised-sm: 3px 3px 8px #111316, -3px -3px 8px #262a31;
+      --shadow-inset: inset 3px 3px 7px #111316, inset -3px -3px 7px #272b32;
+      --shadow-paper: 0 24px 60px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. TATA LETAK UTAMA APLIKASI: LIVE PREVIEW ATAS + DOCKED EDITOR BAWAH
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 54px;
+      min-height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-dark);
+      z-index: 30;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-raised-sm);
+      color: var(--text-primary);
+    }
+
+    .brand-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: var(--shadow-inset);
+      color: var(--text-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .neu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-raised-sm);
+      transition: all 0.16s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .neu-btn:hover { transform: translateY(-1px); }
+    .neu-btn:active, .neu-btn.active {
+      box-shadow: var(--shadow-inset);
+      transform: translateY(0);
+    }
+    .neu-btn.primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+    }
+    .neu-btn.icon-only { width: 36px; padding: 0; }
+    .neu-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       3. AREA STAGE PRATINJAU KANVAS KERTAS (LIVE PREVIEW DI ATAS)
+       ========================================================================== */
+    .stage-area {
+      flex: 1 1 56%;
+      min-height: 38%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+      background-image: radial-gradient(var(--border-dark) 1px, transparent 1px);
+      background-size: 16px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-dark);
+      z-index: 10;
+    }
+
+    .month-navigator { display: flex; align-items: center; gap: 6px; }
+    .current-period-pill {
+      padding: 5px 12px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-inset);
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 136px;
+      text-align: center;
+    }
+    .zoom-controls { display: flex; align-items: center; gap: 5px; }
+
+    .paper-viewport {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 28px;
+      gap: 18px;
+    }
+
+    .paper-scaler-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      transform-origin: top center;
+    }
+
+    /* ==========================================================================
+       4. PANEL EDITOR BAWAH (DOCKED BOTTOM SHEET / CONTROL PANEL)
+       ========================================================================== */
+    .editor-dock {
+      flex: 0 0 44%;
+      height: 44%;
+      min-height: 235px;
+      max-height: 440px;
+      width: 100%;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-dark);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      z-index: 25;
+      transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1), flex-basis 0.25s ease;
+    }
+
+    .editor-dock.collapsed {
+      flex: 0 0 48px;
+      height: 48px;
+      min-height: 48px;
+    }
+
+    .dock-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border-dark);
+      gap: 8px;
+      background: var(--bg-panel);
+    }
+
+    .module-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      flex: 1;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 5px;
+      min-height: 34px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-raised-sm);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      box-shadow: var(--shadow-inset);
+      color: var(--text-primary);
+      font-weight: 700;
+      border-color: var(--border-subtle);
+    }
+
+    .tab-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 28px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--text-muted) transparent;
+    }
+
+    .editor-dock.collapsed .panel-scroll { display: none; }
+
+    .tab-pane {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      max-width: 1360px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .tab-pane.active { display: grid; }
+
+    .control-card {
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: var(--shadow-raised-sm);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    label.field-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label.field-label span.val-badge {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      box-shadow: var(--shadow-inset);
+      color: var(--text-primary);
+    }
+
+    .neu-input, .neu-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      box-shadow: var(--shadow-inset);
+      outline: none;
+    }
+
+    input[type="range"].neu-range {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg-input);
+      box-shadow: var(--shadow-inset);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].neu-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      box-shadow: var(--shadow-inset);
+      min-height: 38px;
+    }
+
+    .color-input-wrap input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-input-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-input-wrap input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(128,128,128,0.4);
+      border-radius: 6px;
+    }
+
+    .color-hex {
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .neu-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 99px;
+      background: var(--bg-input);
+      box-shadow: var(--shadow-inset);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .neu-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      box-shadow: var(--shadow-raised-sm);
+      transition: all 0.2s ease;
+    }
+
+    input[type="checkbox"]:checked + .neu-switch::after {
+      transform: translateX(20px);
+      background: var(--accent);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .option-chip {
+      padding: 8px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-raised-sm);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .option-chip.active {
+      box-shadow: var(--shadow-inset);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Kartu Preset Tema Instan */
+    .theme-preset-card {
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-raised-sm);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .theme-preset-card:hover { transform: translateY(-1px); }
+    .theme-preset-card.active {
+      box-shadow: var(--shadow-inset);
+      border-color: var(--accent);
+    }
+    .theme-swatch-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .theme-swatch-dots span {
+      width: 14px;
+      height: 8px;
+      border-radius: 3px;
+      border: 1px solid rgba(128,128,128,0.3);
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg-input);
+      box-shadow: var(--shadow-inset);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .upload-zone:hover { border-color: var(--text-primary); }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      box-shadow: var(--shadow-inset);
+      font-size: 0.78rem;
+    }
+
+    .list-item-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+    .list-item-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-item-sub { font-size: 0.7rem; color: var(--text-secondary); }
+
+    /* ==========================================================================
+       5. LEMBAR KERTAS KALENDER (ESTETIK, BENTUK KUSTOM & SIAP CETAK)
+       ========================================================================== */
+    .calendar-sheet {
+      position: relative;
+      background-color: #ffffff;
+      color: #18181b;
+      box-shadow: var(--shadow-paper);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .sheet-bg-base,
+    .sheet-bg-pattern,
+    .sheet-bg-photo-wrap,
+    .sheet-bg-overlay,
+    .sheet-frame-border,
+    .sheet-ornament-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sheet-bg-base { z-index: 1; }
+    .sheet-bg-pattern { z-index: 2; }
+    .sheet-bg-photo-wrap {
+      z-index: 3;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-bg-photo-wrap.draggable-photo {
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    .sheet-bg-photo-wrap.draggable-photo:active { cursor: grabbing; }
+    .sheet-bg-photo {
+      max-width: none;
+      transform-origin: center center;
+      will-change: transform, filter;
+      pointer-events: none;
+    }
+    .sheet-bg-overlay { z-index: 4; }
+    .sheet-frame-border { z-index: 6; }
+    .sheet-ornament-layer { z-index: 8; }
+
+    /* Crop Marks */
+    .crop-marks {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: none;
+    }
+    .calendar-sheet.show-crops .crop-marks { display: block; }
+    .crop-mark {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(100, 100, 100, 0.75);
+      border-style: solid;
+    }
+    .crop-tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+    .crop-tr { top: 6px; right: 6px; border-width: 1px 1px 0 0; }
+    .crop-bl { bottom: 6px; left: 6px; border-width: 0 0 1px 1px; }
+    .crop-br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+    /* Konten Utama di dalam Kertas */
+    .sheet-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Variasi Tata Letak Foto & Kalender */
+    .sheet-content.layout-split-top {
+      display: grid;
+      grid-template-rows: 42% 58%;
+    }
+    .sheet-content.layout-split-side {
+      display: grid;
+      grid-template-columns: 44% 56%;
+    }
+    .sheet-content.layout-desk-card {
+      display: grid;
+      grid-template-columns: 48% 52%;
+    }
+
+    /* Slot Area Foto / Visual dengan 7 Bentuk Bingkai */
+    .photo-slot-outer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .photo-slot-outer.shape-rect { padding: 0; }
+
+    .photo-shape-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .photo-shape-frame.shape-rect { border-radius: 0; }
+    .photo-shape-frame.shape-rounded { border-radius: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+    .photo-shape-frame.shape-arch {
+      border-radius: 999px 999px 14px 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .photo-shape-frame.shape-circle {
+      aspect-ratio: 1 / 1;
+      height: 92%;
+      width: auto;
+      max-width: 92%;
+      border-radius: 50%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.14);
+    }
+    .photo-shape-frame.shape-wave {
+      clip-path: polygon(0 0, 100% 0, 100% 86%, 75% 96%, 50% 88%, 25% 96%, 0 86%);
+    }
+    .photo-shape-frame.shape-octagon {
+      clip-path: polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%);
+    }
+    .photo-shape-frame.shape-polaroid {
+      background: #ffffff;
+      padding: 10px 10px 30px 10px;
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      transform: rotate(-1.5deg);
+      width: 88%;
+      height: 88%;
+    }
+    .photo-shape-frame.shape-polaroid .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+
+    /* Pita Perekat Dekoratif (Washi Tape) untuk Polaroid */
+    .washi-tape {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 78px;
+      height: 18px;
+      opacity: 0.72;
+      z-index: 10;
+      pointer-events: none;
+      clip-path: polygon(4% 0%, 96% 2%, 100% 50%, 95% 98%, 3% 96%, 0% 48%);
+    }
+
+    .calendar-main-zone {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Header Kalender */
+    .cal-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid currentColor;
+      padding-bottom: 8px;
+    }
+
+    .cal-header.align-center {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .cal-header.align-center .cal-header-left,
+    .cal-header.align-center .cal-header-right {
+      align-items: center;
+      text-align: center;
+    }
+
+    .cal-header.align-right { flex-direction: row-reverse; }
+    .cal-header.align-right .cal-header-left { align-items: flex-end; text-align: right; }
+    .cal-header.align-right .cal-header-right { align-items: flex-start; text-align: left; }
+
+    .cal-header-left { display: flex; flex-direction: column; gap: 2px; }
+    .cal-custom-brand { font-size: 0.72em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+    .cal-month-title { font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; }
+    .cal-hijri-sub { font-size: 0.8em; font-weight: 600; opacity: 0.84; }
+
+    .cal-header-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .cal-year-title { font-size: 2em; font-weight: 300; line-height: 1; letter-spacing: 0.04em; }
+
+    /* Lencana Tahun Dekoratif */
+    .year-badge-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 1.15em;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .cal-quote-top { font-size: 0.7em; font-style: italic; opacity: 0.8; max-width: 240px; }
+
+    /* Grid Nama Hari & Tanggal */
+    .cal-grid-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.74em;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 0;
+    }
+
+    .cal-weekdays.with-weeknum,
+    .cal-days-grid.with-weeknum {
+      grid-template-columns: 24px repeat(7, 1fr);
+    }
+
+    .weeknum-header,
+    .weeknum-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6em;
+      font-weight: 700;
+      opacity: 0.52;
+      font-family: ui-monospace, monospace;
+    }
+
+    .cal-days-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    /* 6 Gaya Sel Tanggal */
+    .day-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 6px;
+      min-height: 0;
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+
+    .day-cell.style-clean { border-bottom: 1px solid rgba(128, 128, 128, 0.22); }
+    .day-cell.style-bordered { border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 3px; }
+    .day-cell.style-solid {
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.88);
+    }
+    .day-cell.style-pill {
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(128, 128, 128, 0.24);
+      align-items: center;
+      text-align: center;
+      padding: 4px 4px;
+    }
+    .day-cell.style-circle {
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      margin: auto;
+      height: 92%;
+      width: auto;
+      background-color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(128, 128, 128, 0.28);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+    }
+    .day-cell.style-emboss {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.08), -2px -2px 5px rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .day-cell.style-editorial {
+      border-top: 1.5px solid rgba(128, 128, 128, 0.32);
+      padding: 3px 2px;
+    }
+
+    .day-cell.style-pill .day-cell-top,
+    .day-cell.style-circle .day-cell-top {
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .day-cell.style-pill .day-cell-bottom,
+    .day-cell.style-circle .day-cell-bottom {
+      align-items: center;
+    }
+
+    .day-cell.outside-month { opacity: 0.26; }
+
+    .day-cell-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2px;
+      line-height: 1;
+    }
+
+    .gregorian-num {
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 5 Bentuk Penanda Tanggal Merah / Hari Spesial */
+    .marker-circle {
+      width: 1.55em;
+      height: 1.55em;
+      border-radius: 50%;
+      color: #ffffff !important;
+    }
+    .marker-ring {
+      width: 1.55em;
+      height: 1.55em;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.7);
+    }
+    .marker-octagon {
+      width: 1.6em;
+      height: 1.6em;
+      color: #ffffff !important;
+      clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+    }
+    .marker-underline {
+      border-bottom: 2.5px solid currentColor;
+      padding-bottom: 1px;
+    }
+    .marker-badge-corner {
+      position: relative;
+    }
+    .marker-badge-corner::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hijri-num { font-size: 0.62em; font-weight: 600; opacity: 0.78; }
+    .day-cell-bottom { display: flex; flex-direction: column; gap: 1px; line-height: 1.1; }
+    .pasaran-label { font-size: 0.56em; font-weight: 600; opacity: 0.72; letter-spacing: 0.02em; }
+
+    .event-badge-mini {
+      font-size: 0.54em;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .cal-notes-box {
+      border: 1px dashed rgba(128, 128, 128, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.68em;
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .cal-notes-box-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.7;
+      font-size: 0.85em;
+    }
+
+    .cal-footer {
+      border-top: 1px solid rgba(128, 128, 128, 0.35);
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      font-size: 0.66em;
+    }
+
+    .holiday-notes-list { display: flex; flex-wrap: wrap; gap: 4px 12px; flex: 1; }
+    .holiday-note-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .note-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .cal-footer-brand { text-align: right; opacity: 0.75; font-weight: 600; white-space: nowrap; }
+
+    /* ==========================================================================
+       6. MODE PRATINJAU LAYAR PENUH (FULLSCREEN PREVIEW) & RESPONSIF MOBILE
+       ========================================================================== */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-app);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+    .fullscreen-overlay.active { display: flex; }
+    .fullscreen-floating-bar {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 110;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-raised);
+      border: 1px solid var(--border-subtle);
+    }
+    .fullscreen-viewport {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .brand-badge, .hide-mobile { display: none; }
+      .tab-btn {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.62rem;
+        padding: 4px 2px;
+      }
+      .editor-dock {
+        flex: 0 0 46%;
+        height: 46%;
+      }
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-box.show { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================================================
+       KERAPIAN TATA LETAK
+       ========================================================================== */
+    /* Lembar kalender: baris tanggal mengikuti ruang yang ada, tidak menimpa catatan kaki */
+    .sheet-content { min-height: 0; }
+    .sheet-content.layout-split-top { grid-template-rows: minmax(0, 42%) minmax(0, 58%); grid-template-columns: minmax(0, 1fr); }
+    .sheet-content.layout-split-side { grid-template-columns: minmax(0, 44%) minmax(0, 56%); grid-template-rows: minmax(0, 1fr); }
+    .sheet-content.layout-desk-card { grid-template-columns: minmax(0, 48%) minmax(0, 52%); grid-template-rows: minmax(0, 1fr); }
+    .sheet-content > * { min-width: 0; min-height: 0; }
+    .calendar-main-zone > * { flex-shrink: 0; }
+    .calendar-main-zone > .cal-grid-wrap { flex: 1 1 0; min-height: 0; }
+    .cal-days-grid { min-height: 0; grid-template-rows: repeat(6, minmax(0, 1fr)); }
+
+    .month-photo-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    .month-photo { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; background: var(--bg-input) center / cover no-repeat; box-shadow: var(--shadow-inset); color: var(--text-secondary); font: 700 0.68rem inherit; font-family: inherit; cursor: pointer; }
+    .month-photo.has-photo { color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+    .month-photo.active { border-color: var(--accent); }
+    .calendar-sheet:has(> .draggable-photo) { touch-action: none; cursor: grab; }
+    .calendar-sheet.is-landscape .sheet-content.layout-split-top { grid-template-rows: minmax(0, 30%) minmax(0, 70%); }
+    .calendar-sheet.is-landscape .cal-header { gap: 4px; padding-bottom: 4px; }
+    .calendar-sheet.is-landscape .cal-header.align-center { flex-direction: row; align-items: flex-end; justify-content: space-between; text-align: left; }
+    .calendar-sheet.is-landscape .cal-header.align-center .cal-header-left { align-items: flex-start; text-align: left; }
+    .calendar-sheet.is-landscape .cal-header.align-center .cal-header-right { align-items: flex-end; text-align: right; }
+
+    /* Panel editor: kartu sejajar dan tombol seragam */
+    .tab-pane { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: stretch; }
+    .control-card { min-width: 0; }
+    .option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .option-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .option-chip { min-height: 40px; line-height: 1.25; }
+    .theme-preset-card { min-width: 0; }
+    .theme-preset-card > * { min-width: 0; }
+    .theme-preset-card div:not(.theme-swatch-dots) { white-space: normal !important; }
+    .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+
+    /* Bilah atas dan bilah bulan tetap satu baris */
+    .stage-toolbar { flex-wrap: nowrap; }
+    @media (max-width: 480px) {
+      .topbar { padding: 0 10px; gap: 6px; }
+      .brand { min-width: 0; font-size: 0.9rem; gap: 6px; }
+      .brand > span:not(.brand-badge) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .brand-icon { display: none; }
+      .topbar-actions { gap: 5px; flex-shrink: 0; }
+      .topbar .neu-btn { padding: 0 10px; }
+      .stage-toolbar { padding: 6px 8px; gap: 4px; }
+      .month-navigator, .zoom-controls { gap: 3px; }
+      .stage-toolbar .neu-btn.icon-only { width: 32px; }
+      .stage-toolbar .neu-btn:not(.icon-only) { padding: 0 6px; font-size: 0.72rem; }
+      .current-period-pill { min-width: 0; padding: 5px 7px; font-size: 0.74rem; white-space: nowrap; }
+    }
+    @media (max-width: 370px) {
+      #btnZoomIn, #btnZoomOut { display: none; }
+    }
+
+    /* ==========================================================================
+       7. ATURAN CETAK PRESISI (@MEDIA PRINT)
+       ========================================================================== */
+    @media print {
+      @page { margin: 0; }
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+      }
+      .topbar, .editor-dock, .stage-toolbar, .toast-box, .fullscreen-overlay { display: none !important; }
+      .app-shell, .workspace, .stage-area, .paper-viewport {
+        display: block !important;
+        position: static !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: none !important;
+      }
+      .paper-scaler-wrapper {
+        transform: none !important;
+        height: auto !important;
+        display: block !important;
+        gap: 0 !important;
+      }
+      .calendar-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .calendar-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOPBAR NAVIGASI -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        </div>
+        <span>KalenderStudio</span>
+        <span class="brand-badge">Studio Estetik</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="neu-btn" id="btnFullscreenPreview" title="Pratinjau Layar Penuh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span class="hide-mobile">Layar Penuh</span>
+        </button>
+        <button class="neu-btn icon-only" id="btnThemeToggle" title="Ganti Tema Gelap / Terang">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button class="neu-btn" id="btnExportPNG" title="Unduh Pratinjau sebagai Gambar PNG Resolusi Tinggi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-mobile">PNG</span>
+        </button>
+        <button class="neu-btn primary" id="btnPrintNow" title="Cetak atau Simpan sebagai PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Cetak / PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE UTAMA: LIVE PREVIEW DI ATAS + DOCKED EDITOR DI BAWAH -->
+    <div class="workspace">
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div class="month-navigator">
+            <button class="neu-btn icon-only" id="btnPrevMonth" title="Bulan Sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="current-period-pill" id="stagePeriodLabel">Desember 2026</div>
+            <button class="neu-btn icon-only" id="btnNextMonth" title="Bulan Berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="zoom-controls">
+            <button class="neu-btn icon-only" id="btnZoomOut" title="Perkecil Pratinjau">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <button class="neu-btn" id="btnZoomFit" title="Sesuaikan Layar Otomatis">
+              <span id="zoomPercentLabel">Auto</span>
+            </button>
+            <button class="neu-btn icon-only" id="btnZoomIn" title="Perbesar Pratinjau">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="paper-viewport" id="paperViewport">
+          <div class="paper-scaler-wrapper" id="paperScalerWrapper"></div>
+        </div>
+      </main>
+
+      <!-- PANEL EDITOR DOCKED BAWAH -->
+      <section class="editor-dock" id="editorDock">
+        <div class="dock-header-bar">
+          <nav class="module-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="tab-shape">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+              <span>Bentuk</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-bg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Latar</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-style">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              <span>Teks</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-cal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Tanggal</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-events">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Libur</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-print">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Cetak</span>
+            </button>
+          </nav>
+
+          <button class="neu-btn icon-only" id="btnToggleDock" title="Lipat / Bentangkan Panel Editor">
+            <svg id="iconDockChevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+
+        <div class="panel-scroll">
+          <!-- ===============================================================
+               TAB 1: BENTUK, TATA LETAK & PRESET TEMA INSTAN 1-KLIK
+               =============================================================== -->
+          <div class="tab-pane active" id="tab-shape">
+            <div class="control-card">
+              <div class="card-title">8 Preset Tema Estetik 1-Klik</div>
+              <div class="option-grid" id="instantThemeGrid"></div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Tata Letak &amp; Bentuk Bingkai Area Foto</div>
+              <div class="option-grid" id="layoutGrid">
+                <div class="option-chip active" data-val="full">Latar Penuh</div>
+                <div class="option-chip" data-val="split-top">Foto Atas + Bawah</div>
+                <div class="option-chip" data-val="split-side">Foto Kiri + Kanan</div>
+                <div class="option-chip" data-val="desk-card">Kalender Meja</div>
+              </div>
+              <div class="field-group" style="margin-top:4px;">
+                <label class="field-label">Bentuk Potongan Bingkai Foto / Visual</label>
+                <div class="option-grid-3" id="photoShapeGrid">
+                  <div class="option-chip active" data-val="rect">Persegi Tajam</div>
+                  <div class="option-chip" data-val="rounded">Membulat</div>
+                  <div class="option-chip" data-val="arch">Kubah Arch</div>
+                  <div class="option-chip" data-val="circle">Lingkaran</div>
+                  <div class="option-chip" data-val="wave">Gelombang</div>
+                  <div class="option-chip" data-val="octagon">Segi Delapan</div>
+                  <div class="option-chip" data-val="polaroid" style="grid-column: span 3;">Kartu Polaroid + Pita Perekat Dekoratif</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Bentuk Sel Tanggal &amp; Penanda Hari Spesial</div>
+              <div class="field-group">
+                <label class="field-label">Bentuk Kotak / Sel Tanggal</label>
+                <div class="option-grid-3" id="cellStyleGrid">
+                  <div class="option-chip active" data-val="clean">Garis Bawah</div>
+                  <div class="option-chip" data-val="bordered">Kotak Klasik</div>
+                  <div class="option-chip" data-val="solid">Kartu Solid</div>
+                  <div class="option-chip" data-val="pill">Kapsul / Pil</div>
+                  <div class="option-chip" data-val="circle">Lingkaran</div>
+                  <div class="option-chip" data-val="emboss">Emboss 3D</div>
+                  <div class="option-chip" data-val="editorial" style="grid-column: span 3;">Gaya Majalah Editorial (Garis Atas)</div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Penanda Tanggal Merah / Hari Libur</label>
+                <div class="option-grid-3" id="holidayMarkerGrid">
+                  <div class="option-chip active" data-val="none">Teks Warna</div>
+                  <div class="option-chip" data-val="circle">Lingkaran Solid</div>
+                  <div class="option-chip" data-val="ring">Cincin Ganda</div>
+                  <div class="option-chip" data-val="octagon">Segi Delapan</div>
+                  <div class="option-chip" data-val="underline">Garis Tebal</div>
+                  <div class="option-chip" data-val="badge-corner">Lencana Sudut</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Ornamen Cetak, Spiral &amp; Bingkai Halaman</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Ornamen Gantung / Spiral</label>
+                  <select class="neu-select" id="topOrnament">
+                    <option value="none">Tanpa Ornamen Atas</option>
+                    <option value="punch-hole">Lubang Gantung Dinding</option>
+                    <option value="spiral-wire">Ring Spiral Kawat (13 Ring)</option>
+                    <option value="binder-clip">Klip Penjepit Minimalis</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Bingkai Halaman</label>
+                  <select class="neu-select" id="frameStyle">
+                    <option value="none">Tanpa Bingkai</option>
+                    <option value="thin-line">Garis Tipis</option>
+                    <option value="double-classic">Garis Ganda Klasik</option>
+                    <option value="corner-ornament">Sudut Ornamen</option>
+                    <option value="bold-border">Bingkai Tebal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Sudut Kertas <span class="val-badge" id="valCornerRadius">0px</span></label>
+                  <input type="range" class="neu-range" id="cornerRadius" min="0" max="36" value="0">
+                </div>
+                <label class="toggle-row" style="padding-top:16px;">
+                  <span>Lencana Tahun Pil</span>
+                  <input type="checkbox" id="toggleYearBadge" style="display:none;">
+                  <span class="neu-switch"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 2: STUDIO LATAR BELAKANG KUSTOM
+               =============================================================== -->
+          <div class="tab-pane" id="tab-bg">
+            <div class="control-card">
+              <div class="card-title">
+                <span id="photoCardTitle">Foto per Bulan</span>
+                <button class="neu-btn" id="btnRemovePhoto" style="padding:3px 8px;min-height:26px;font-size:0.7rem;display:none;">Hapus</button>
+              </div>
+              <div class="month-photo-grid" id="monthPhotoGrid"></div>
+              <label class="upload-zone" for="photoUploadInput">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span id="photoUploadLabel">Pilih foto untuk bulan ini</span>
+              </label>
+              <input type="file" id="photoUploadInput" accept="image/*" style="display:none;">
+              <label class="neu-btn" for="photoBulkInput">Unggah Banyak Foto Sekaligus (mulai Januari)</label>
+              <input type="file" id="photoBulkInput" accept="image/*" multiple style="display:none;">
+
+              <div id="photoControlsWrap" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
+                <div class="field-group">
+                  <label class="field-label">Potongan Foto</label>
+                  <div class="option-grid-3" id="photoFitGrid">
+                    <div class="option-chip" data-val="cover">Penuhi Bingkai</div>
+                    <div class="option-chip" data-val="contain">Foto Utuh</div>
+                    <div class="option-chip" data-val="fill">Regangkan</div>
+                  </div>
+                </div>
+                <button type="button" class="neu-btn" id="btnResetCrop">Kembalikan ke Tengah</button>
+                <button type="button" class="neu-btn" id="btnPhotoAll">Pakai Foto Ini di Semua Bulan</button>
+                <small style="color:var(--text-secondary);">Seret foto di kanvas untuk memilih bagian yang tampil.</small>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label">Geser Kiri / Kanan <span class="val-badge" id="valPhotoX">0%</span></label>
+                    <input type="range" class="neu-range" id="photoX" min="-50" max="50" value="0">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">Geser Atas / Bawah <span class="val-badge" id="valPhotoY">0%</span></label>
+                    <input type="range" class="neu-range" id="photoY" min="-50" max="50" value="0">
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label">Skala / Zoom <span class="val-badge" id="valPhotoScale">100%</span></label>
+                    <input type="range" class="neu-range" id="photoScale" min="50" max="400" value="100">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">Rotasi <span class="val-badge" id="valPhotoRotate">0°</span></label>
+                    <input type="range" class="neu-range" id="photoRotate" min="-180" max="180" value="0">
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label">Cerah <span class="val-badge" id="valBrightness">100%</span></label>
+                    <input type="range" class="neu-range" id="photoBrightness" min="40" max="160" value="100">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">Kontras <span class="val-badge" id="valContrast">100%</span></label>
+                    <input type="range" class="neu-range" id="photoContrast" min="50" max="160" value="100">
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label">Saturasi <span class="val-badge" id="valSaturate">100%</span></label>
+                    <input type="range" class="neu-range" id="photoSaturate" min="0" max="200" value="100">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">Blur <span class="val-badge" id="valBlur">0px</span></label>
+                    <input type="range" class="neu-range" id="photoBlur" min="0" max="16" value="0">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Generator Gradien &amp; 8 Pola SVG Prosedural</div>
+              <div class="field-group">
+                <label class="field-label">Mode Dasar Latar</label>
+                <select class="neu-select" id="bgBaseMode">
+                  <option value="solid">Warna Polos Minimalis</option>
+                  <option value="linear">Gradien Linear Halus</option>
+                  <option value="radial">Gradien Radial Lembut</option>
+                </select>
+              </div>
+              <div class="field-row-3">
+                <div class="field-group">
+                  <label class="field-label">Warna 1</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="bgColor1" value="#f8fafc">
+                    <span class="color-hex" id="hexBgColor1">#F8FAFC</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Warna 2</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="bgColor2" value="#e2e8f0">
+                    <span class="color-hex" id="hexBgColor2">#E2E8F0</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Warna 3</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="bgColor3" value="#cbd5e1">
+                    <span class="color-hex" id="hexBgColor3">#CBD5E1</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row">
+                <label class="toggle-row" style="padding-top:14px;">
+                  <span>Gunakan 3 Warna Gradien</span>
+                  <input type="checkbox" id="toggleThirdColor" style="display:none;">
+                  <span class="neu-switch"></span>
+                </label>
+                <div class="field-group">
+                  <label class="field-label">Sudut Gradien <span class="val-badge" id="valGradAngle">135°</span></label>
+                  <input type="range" class="neu-range" id="gradAngle" min="0" max="360" value="135">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Pola Vektor SVG Prosedural</label>
+                <select class="neu-select" id="patternType">
+                  <option value="none">Tanpa Pola (Bersih)</option>
+                  <option value="islamic">Geometris Islami (Bintang 8)</option>
+                  <option value="terrazzo">Terrazzo Modern</option>
+                  <option value="batik">Batik Kawung Nusantara</option>
+                  <option value="waves">Gelombang Topografi</option>
+                  <option value="grid">Kisi Arsitektur</option>
+                  <option value="concentric">Lingkaran Konsentris</option>
+                  <option value="botanical">Dedaunan Botani Minimalis</option>
+                  <option value="dots">Titik Halftone Presisi</option>
+                </select>
+              </div>
+              <div class="field-row-3">
+                <div class="field-group">
+                  <label class="field-label">Warna Pola</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="patternColor" value="#64748b">
+                    <span class="color-hex" id="hexPatternColor">#64748B</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Opasitas <span class="val-badge" id="valPatternOpacity">12%</span></label>
+                  <input type="range" class="neu-range" id="patternOpacity" min="0" max="100" value="12">
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Skala <span class="val-badge" id="valPatternScale">54px</span></label>
+                  <input type="range" class="neu-range" id="patternScale" min="20" max="120" value="54">
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Lapisan Overlay Keterbacaan</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Warna Overlay</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="overlayColor" value="#ffffff">
+                    <span class="color-hex" id="hexOverlayColor">#FFFFFF</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Opasitas <span class="val-badge" id="valOverlayOpacity">0%</span></label>
+                  <input type="range" class="neu-range" id="overlayOpacity" min="0" max="90" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 3: TIPOGRAFI & HEADER KALENDER (TAB TEKS)
+               =============================================================== -->
+          <div class="tab-pane" id="tab-style">
+            <div class="control-card">
+              <div class="card-title">Judul, Subjudul &amp; Perataan Header</div>
+              <div class="field-group">
+                <label class="field-label">Judul Kustom / Nama Instansi / Bisnis</label>
+                <input type="text" class="neu-input" id="customBrandText" value="KALENDER NUSANTARA">
+              </div>
+              <div class="field-group">
+                <label class="field-label">Subjudul / Kutipan / Slogan</label>
+                <input type="text" class="neu-input" id="customQuoteText" value="Setiap hari adalah lembaran baru untuk berkarya dan memberi manfaat.">
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Teks Kaki Halaman (Footer)</label>
+                  <input type="text" class="neu-input" id="customFooterText" value="Dicetak dengan KalenderStudio">
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Posisi Teks Header</label>
+                  <select class="neu-select" id="headerAlign">
+                    <option value="left">Rata Kiri (Klasik)</option>
+                    <option value="center">Rata Tengah (Simetris)</option>
+                    <option value="right">Rata Kanan</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Tipografi &amp; Ukuran Huruf</div>
+              <div class="field-group">
+                <label class="field-label">Gaya Font</label>
+                <select class="neu-select" id="fontFamily">
+                  <option value="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Sans Modern (Clean UI)</option>
+                  <option value="Georgia, 'Times New Roman', serif">Serif Klasik (Editorial)</option>
+                  <option value="ui-monospace, 'Courier New', monospace">Monospace Teknis</option>
+                  <option value="'Brush Script MT', 'Segoe Script', cursive">Kaligrafi / Display</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Ukuran Judul <span class="val-badge" id="valTitleSize">36px</span></label>
+                  <input type="range" class="neu-range" id="titleFontSize" min="22" max="54" value="36">
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Ukuran Angka <span class="val-badge" id="valDateSize">22px</span></label>
+                  <input type="range" class="neu-range" id="dateFontSize" min="14" max="38" value="22">
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Palet Warna Teks Kalender</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Teks Utama</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="textColorMain" value="#1e293b">
+                    <span class="color-hex" id="hexTextMain">#1E293B</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Minggu / Libur</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="textColorHoliday" value="#dc2626">
+                    <span class="color-hex" id="hexTextHoliday">#DC2626</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Warna Hari Jumat</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="textColorFriday" value="#059669">
+                    <span class="color-hex" id="hexTextFriday">#059669</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Warna Aksen</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="accentSheetColor" value="#334155">
+                    <span class="color-hex" id="hexAccentSheet">#334155</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 4: PENANGGALAN LENGKAP (TAB TANGGAL)
+               =============================================================== -->
+          <div class="tab-pane" id="tab-cal">
+            <div class="control-card">
+              <div class="card-title">Periode &amp; Lokalisasi</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Bulan</label>
+                  <select class="neu-select" id="selectMonth"></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Tahun</label>
+                  <input type="number" class="neu-input" id="inputYear" min="1970" max="2100" value="2026">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Bahasa Utama</label>
+                  <select class="neu-select" id="selectLang">
+                    <option value="id">Indonesia</option>
+                    <option value="en">Inggris (English)</option>
+                    <option value="ar">Arab (العربية)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Hari Awal Pekan</label>
+                  <select class="neu-select" id="weekStart">
+                    <option value="0">Minggu (Ahad)</option>
+                    <option value="1">Senin</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Kalender Hijriah &amp; Pasaran Jawa</div>
+              <label class="toggle-row">
+                <span>Tampilkan Kalender Hijriah</span>
+                <input type="checkbox" id="toggleHijri" checked style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+              <div class="field-group">
+                <label class="field-label">Koreksi Rukyat Hijriah <span class="val-badge" id="valHijriOffset">0 Hari</span></label>
+                <input type="range" class="neu-range" id="hijriOffset" min="-2" max="2" step="1" value="0">
+              </div>
+              <label class="toggle-row">
+                <span>Tampilkan Hari Pasaran Jawa</span>
+                <input type="checkbox" id="togglePasaran" checked style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Elemen Tambahan Halaman</div>
+              <label class="toggle-row">
+                <span>Tampilkan Nomor Pekan Setahun (W1–W52)</span>
+                <input type="checkbox" id="toggleWeekNumbers" style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span>Tampilkan Kotak Catatan Bulanan</span>
+                <input type="checkbox" id="toggleMonthlyNotesBox" style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span>Tandai Hari Jumat sebagai Libur</span>
+                <input type="checkbox" id="toggleFridayHoliday" style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 5: MANAJEMEN HARI LIBUR & AGENDA (TAB LIBUR)
+               =============================================================== -->
+          <div class="tab-pane" id="tab-events">
+            <div class="control-card">
+              <div class="card-title">Hari Libur Nasional Indonesia</div>
+              <label class="toggle-row">
+                <span>Tampilkan Libur Nasional Otomatis</span>
+                <input type="checkbox" id="toggleAutoHolidays" checked style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+              <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.4;">
+                Mencakup hari libur nasional tetap dan hari besar keagamaan Hijriah otomatis.
+              </p>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">
+                <span id="eventFormHeading">Tambah Tanggal Merah / Agenda Pribadi</span>
+                <button class="neu-btn" id="btnCancelEditEvent" style="display:none;padding:2px 8px;min-height:24px;font-size:0.7rem;">Batal</button>
+              </div>
+              <div class="field-row-3">
+                <div class="field-group">
+                  <label class="field-label">Tanggal</label>
+                  <input type="date" class="neu-input" id="newEventDate">
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Jenis</label>
+                  <select class="neu-select" id="newEventType">
+                    <option value="holiday">Tanggal Merah</option>
+                    <option value="event">Agenda</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Warna</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="newEventColor" value="#dc2626">
+                    <span class="color-hex" id="hexNewEventColor">#DC2626</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Keterangan Kegiatan</label>
+                <input type="text" class="neu-input" id="newEventTitle" placeholder="Contoh: Rapat Kerja / Ulang Tahun Ibu">
+              </div>
+              <button class="neu-btn primary" id="btnAddEvent" style="width:100%;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="btnAddEventLabel">Tambahkan ke Kalender</span>
+              </button>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">
+                <span>Daftar Acara Pribadi Tersimpan</span>
+                <span class="val-badge" id="customEventsCount">0</span>
+              </div>
+              <div class="item-list" id="customEventsList"></div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 6: CETAK PRESISI & EKSPOR (TAB CETAK)
+               =============================================================== -->
+          <div class="tab-pane" id="tab-print">
+            <div class="control-card">
+              <div class="card-title">Ukuran Kertas &amp; Orientasi</div>
+              <div class="field-group">
+                <label class="field-label">Format Kertas Standar</label>
+                <select class="neu-select" id="paperFormat">
+                  <option value="a4-p">A4 Portrait (210 × 297 mm)</option>
+                  <option value="a4-l">A4 Landscape (297 × 210 mm)</option>
+                  <option value="a3-p">A3 Poster (297 × 420 mm)</option>
+                  <option value="a5-p">A5 Buku (148 × 210 mm)</option>
+                  <option value="f4-p">F4 / Folio (215 × 330 mm)</option>
+                  <option value="desk-l">Kalender Meja (210 × 150 mm)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Margin Cetak <span class="val-badge" id="valPaperMargin">14mm</span></label>
+                <input type="range" class="neu-range" id="paperMargin" min="0" max="30" value="14">
+              </div>
+              <label class="toggle-row">
+                <span>Tampilkan Crop Marks (Tanda Potong)</span>
+                <input type="checkbox" id="toggleCropMarks" style="display:none;">
+                <span class="neu-switch"></span>
+              </label>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Mode Halaman Cetak</div>
+              <div class="option-grid" id="printModeGrid">
+                <div class="option-chip active" data-val="single">1 Bulan Aktif</div>
+                <div class="option-chip" data-val="full-year">12 Bulan (1 Tahun)</div>
+              </div>
+              <div class="field-row" style="margin-top:4px;">
+                <button class="neu-btn primary" id="btnPrintFromTab">Cetak / Simpan PDF</button>
+                <button class="neu-btn" id="btnPngFromTab">Unduh PNG HD</button>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="card-title">Preset Desain &amp; Cadangan JSON</div>
+              <div class="field-row">
+                <input type="text" class="neu-input" id="presetNameInput" placeholder="Nama preset...">
+                <button class="neu-btn" id="btnSavePreset">Simpan</button>
+              </div>
+              <div class="item-list" id="presetList"></div>
+              <div class="field-row">
+                <button class="neu-btn" id="btnExportJSON">Ekspor JSON</button>
+                <label class="neu-btn" for="importJSONInput" style="cursor:pointer;">Impor JSON</label>
+                <input type="file" id="importJSONInput" accept=".json,application/json" style="display:none;">
+              </div>
+              <button class="neu-btn" id="btnResetAll" style="width:100%;color:#dc2626;">Reset Semua ke Awal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU LAYAR PENUH -->
+  <div class="fullscreen-overlay" id="fullscreenOverlay">
+    <div class="fullscreen-floating-bar">
+      <button class="neu-btn icon-only" id="btnFsPrevMonth" title="Bulan Sebelumnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="fsPeriodLabel" style="font-size:0.8rem;font-weight:700;padding:0 8px;">Desember 2026</span>
+      <button class="neu-btn icon-only" id="btnFsNextMonth" title="Bulan Berikutnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="neu-btn primary" id="btnCloseFullscreen" title="Tutup Pratinjau Penuh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Tutup</span>
+      </button>
+    </div>
+    <div class="fullscreen-viewport" id="fullscreenViewport"></div>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+  <style id="dynamicPrintPageStyle"></style>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. KONSTANTA, PRESET TEMA INSTAN & DATA REFERENSI
+         ======================================================================== */
+      const STORAGE_KEY = 'kalenderstudio_state_v3';
+      const PRESETS_KEY = 'kalenderstudio_presets_v3';
+
+      const PAPER_SPECS = {
+        'a4-p':   { w: 210, h: 297, name: 'A4 Portrait', cssSize: 'A4 portrait' },
+        'a4-l':   { w: 297, h: 210, name: 'A4 Landscape', cssSize: 'A4 landscape' },
+        'a3-p':   { w: 297, h: 420, name: 'A3 Poster', cssSize: 'A3 portrait' },
+        'a5-p':   { w: 148, h: 210, name: 'A5 Buku', cssSize: 'A5 portrait' },
+        'f4-p':   { w: 215, h: 330, name: 'F4 Folio', cssSize: '215mm 330mm' },
+        'desk-l': { w: 210, h: 150, name: 'Kalender Meja', cssSize: '210mm 150mm' }
+      };
+
+      const INSTANT_THEMES = [
+        {
+          id: 'galeri-nusantara',
+          name: 'Galeri Nusantara',
+          desc: 'Batik hangat & kubah',
+          swatches: ['#fdf8f0', '#9a3412', '#d97706'],
+          patch: {
+            layout: 'split-top', photoShape: 'arch', cellStyle: 'solid', holidayMarker: 'circle',
+            topOrnament: 'punch-hole', frameStyle: 'double-classic', cornerRadius: 0, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#fdf8f0', bgColor2: '#f5e6d3', useThirdColor: false,
+            patternType: 'batik', patternColor: '#9a3412', patternOpacity: 11, patternScale: 58,
+            fontFamily: "Georgia, 'Times New Roman', serif", headerAlign: 'center',
+            textColorMain: '#291d14', textColorHoliday: '#b91c1c', textColorFriday: '#047857', accentSheetColor: '#9a3412'
+          }
+        },
+        {
+          id: 'editorial-majalah',
+          name: 'Editorial Majalah',
+          desc: 'Tipografi serif kontras',
+          swatches: ['#ffffff', '#111827', '#e11d48'],
+          patch: {
+            layout: 'split-side', photoShape: 'rect', cellStyle: 'editorial', holidayMarker: 'underline',
+            topOrnament: 'none', frameStyle: 'thin-line', cornerRadius: 0, yearBadge: false,
+            bgBaseMode: 'solid', bgColor1: '#ffffff', bgColor2: '#f8fafc', useThirdColor: false,
+            patternType: 'none', patternOpacity: 0,
+            fontFamily: "Georgia, 'Times New Roman', serif", headerAlign: 'left',
+            textColorMain: '#111827', textColorHoliday: '#e11d48', textColorFriday: '#0f766e', accentSheetColor: '#111827'
+          }
+        },
+        {
+          id: 'klasik-islami',
+          name: 'Klasik Islami Emas',
+          desc: 'Zamrud & bintang 8',
+          swatches: ['#f4f9f6', '#065f46', '#b45309'],
+          patch: {
+            layout: 'full', photoShape: 'arch', cellStyle: 'bordered', holidayMarker: 'octagon',
+            topOrnament: 'punch-hole', frameStyle: 'corner-ornament', cornerRadius: 0, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#f4f9f6', bgColor2: '#e2efe9', useThirdColor: false,
+            patternType: 'islamic', patternColor: '#065f46', patternOpacity: 14, patternScale: 56,
+            fontFamily: "Georgia, 'Times New Roman', serif", headerAlign: 'center',
+            textColorMain: '#064e3b', textColorHoliday: '#b91c1c', textColorFriday: '#b45309', accentSheetColor: '#b45309'
+          }
+        },
+        {
+          id: 'pastel-kawaii',
+          name: 'Pastel & Polaroid',
+          desc: 'Kapsul lembut & pita',
+          swatches: ['#fff5f7', '#ec4899', '#8b5cf6'],
+          patch: {
+            layout: 'split-top', photoShape: 'polaroid', cellStyle: 'pill', holidayMarker: 'circle',
+            topOrnament: 'spiral-wire', frameStyle: 'none', cornerRadius: 18, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#fff5f7', bgColor2: '#f3e8ff', bgColor3: '#e0f2fe', useThirdColor: true,
+            patternType: 'terrazzo', patternColor: '#db2777', patternOpacity: 16, patternScale: 64,
+            fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", headerAlign: 'center',
+            textColorMain: '#3b0764', textColorHoliday: '#e11d48', textColorFriday: '#0d9488', accentSheetColor: '#db2777'
+          }
+        },
+        {
+          id: 'arsitektur-brutalis',
+          name: 'Arsitektur Grid',
+          desc: 'Kisi presisi & tegas',
+          swatches: ['#f4f4f5', '#18181b', '#ea580c'],
+          patch: {
+            layout: 'full', photoShape: 'octagon', cellStyle: 'bordered', holidayMarker: 'ring',
+            topOrnament: 'binder-clip', frameStyle: 'bold-border', cornerRadius: 0, yearBadge: false,
+            bgBaseMode: 'solid', bgColor1: '#f4f4f5', bgColor2: '#e4e4e7', useThirdColor: false,
+            patternType: 'grid', patternColor: '#52525b', patternOpacity: 15, patternScale: 42,
+            fontFamily: "ui-monospace, 'Courier New', monospace", headerAlign: 'left',
+            textColorMain: '#18181b', textColorHoliday: '#ea580c', textColorFriday: '#2563eb', accentSheetColor: '#18181b'
+          }
+        },
+        {
+          id: 'meja-minimalis',
+          name: 'Meja Minimalis',
+          desc: 'Format kartu meja A5',
+          swatches: ['#fafaf9', '#44403c', '#dc2626'],
+          patch: {
+            paperFormat: 'desk-l', layout: 'desk-card', photoShape: 'rounded', cellStyle: 'circle', holidayMarker: 'circle',
+            topOrnament: 'none', frameStyle: 'thin-line', cornerRadius: 12, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#fafaf9', bgColor2: '#f5f5f4', useThirdColor: false,
+            patternType: 'dots', patternColor: '#78716c', patternOpacity: 14, patternScale: 34,
+            fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", headerAlign: 'left',
+            textColorMain: '#292524', textColorHoliday: '#dc2626', textColorFriday: '#15803d', accentSheetColor: '#57534e'
+          }
+        },
+        {
+          id: 'botani-hangat',
+          name: 'Botani Hangat',
+          desc: 'Dedaunan & gelombang',
+          swatches: ['#f6f7f2', '#3f6212', '#c2410c'],
+          patch: {
+            layout: 'split-top', photoShape: 'wave', cellStyle: 'solid', holidayMarker: 'badge-corner',
+            topOrnament: 'punch-hole', frameStyle: 'none', cornerRadius: 8, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#f6f7f2', bgColor2: '#e8ece0', useThirdColor: false,
+            patternType: 'botanical', patternColor: '#4d7c0f', patternOpacity: 15, patternScale: 62,
+            fontFamily: "Georgia, 'Times New Roman', serif", headerAlign: 'center',
+            textColorMain: '#1a2e05', textColorHoliday: '#c2410c', textColorFriday: '#15803d', accentSheetColor: '#3f6212'
+          }
+        },
+        {
+          id: 'monokrom-emboss',
+          name: 'Monokrom Emboss',
+          desc: 'Kartu timbul 3D lembut',
+          swatches: ['#eef1f6', '#1e293b', '#e11d48'],
+          patch: {
+            layout: 'full', photoShape: 'circle', cellStyle: 'emboss', holidayMarker: 'ring',
+            topOrnament: 'spiral-wire', frameStyle: 'none', cornerRadius: 16, yearBadge: true,
+            bgBaseMode: 'linear', bgColor1: '#eef1f6', bgColor2: '#dde3ec', useThirdColor: false,
+            patternType: 'concentric', patternColor: '#64748b', patternOpacity: 12, patternScale: 68,
+            fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", headerAlign: 'left',
+            textColorMain: '#1e293b', textColorHoliday: '#e11d48', textColorFriday: '#059669', accentSheetColor: '#334155'
+          }
+        }
+      ];
+
+      const LOCALE_DATA = {
+        id: {
+          months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+          daysShortSun: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+        },
+        en: {
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          daysShortSun: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        },
+        ar: {
+          months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+          daysShortSun: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
+        }
+      };
+
+      const HIJRI_MONTHS_ID = [
+        'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir',
+        'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Syaban',
+        'Ramadhan', 'Syawal', 'Dzulqaidah', 'Dzulhijjah'
+      ];
+
+      const PASARAN_NAMES = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+
+      const FIXED_ID_HOLIDAYS = {
+        '01-01': 'Tahun Baru Masehi',
+        '05-01': 'Hari Buruh Internasional',
+        '06-01': 'Hari Lahir Pancasila',
+        '08-17': 'Hari Kemerdekaan RI',
+        '12-25': 'Hari Raya Natal'
+      };
+
+      /* ========================================================================
+         2. STATE APLIKASI DEFAULT
+         ======================================================================== */
+      const now = new Date();
+      const DEFAULT_STATE = {
+        theme: 'light',
+        activePresetId: 'galeri-nusantara',
+        month: now.getMonth(),
+        year: now.getFullYear(),
+        lang: 'id',
+        weekStart: 0,
+        showHijri: true,
+        hijriOffset: 0,
+        showPasaran: true,
+        showWeekNumbers: false,
+        showMonthlyNotesBox: false,
+        fridayHoliday: false,
+        autoHolidays: true,
+
+        // Identitas & Teks
+        brandText: 'KALENDER NUSANTARA',
+        quoteText: 'Setiap hari adalah lembaran baru untuk berkarya dan memberi manfaat.',
+        footerText: 'Dicetak dengan KalenderStudio',
+        headerAlign: 'center',
+
+        // Bentuk & Ornamen
+        layout: 'split-top',
+        photoShape: 'arch',
+        cellStyle: 'solid',
+        holidayMarker: 'circle',
+        topOrnament: 'punch-hole',
+        frameStyle: 'double-classic',
+        cornerRadius: 0,
+        yearBadge: true,
+
+        // Foto
+        photoDataUrl: '',
+        photoX: 0,
+        photoY: 0,
+        photoScale: 100,
+        photoFit: 'cover',
+        photoRotate: 0,
+        photoBrightness: 100,
+        photoContrast: 100,
+        photoSaturate: 100,
+        photoBlur: 0,
+
+        // Generator Pola & Warna
+        bgBaseMode: 'linear',
+        bgColor1: '#fdf8f0',
+        bgColor2: '#f5e6d3',
+        bgColor3: '#e7d2b8',
+        useThirdColor: false,
+        gradAngle: 135,
+        patternType: 'batik',
+        patternColor: '#9a3412',
+        patternOpacity: 11,
+        patternScale: 58,
+        overlayColor: '#ffffff',
+        overlayOpacity: 0,
+
+        // Tipografi & Gaya
+        fontFamily: "Georgia, 'Times New Roman', serif",
+        titleFontSize: 36,
+        dateFontSize: 21,
+        textColorMain: '#291d14',
+        textColorHoliday: '#b91c1c',
+        textColorFriday: '#047857',
+        accentSheetColor: '#9a3412',
+
+        // Cetak
+        paperFormat: 'a4-p',
+        paperMargin: 14,
+        cropMarks: false,
+        printMode: 'single',
+
+        customEvents: []
+      };
+
+      let state = loadState();
+      let zoomMode = 'auto';
+      let editingEventId = null;
+
+      /* Foto tiap bulan (0 = Januari). Disimpan di IndexedDB karena terlalu besar untuk localStorage.
+         Nilai state.photo* selalu mewakili bulan yang sedang ditampilkan. */
+      const PHOTO_KEYS = ['photoDataUrl', 'photoX', 'photoY', 'photoScale', 'photoRotate', 'photoFit'];
+      const NO_PHOTO = { photoDataUrl: '', photoX: 0, photoY: 0, photoScale: 100, photoRotate: 0, photoFit: 'cover' };
+      let monthPhotos = {};
+      let shownMonth = null;
+      let photosReady = false;
+      let photoSaveTimer = null;
+
+      function photoDb(mode, run) {
+        return new Promise((resolve, reject) => {
+          const open = indexedDB.open('kalenderstudio_foto', 1);
+          open.onupgradeneeded = () => open.result.createObjectStore('foto');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction('foto', mode);
+            const req = run(tx.objectStore('foto'));
+            tx.oncomplete = () => { open.result.close(); resolve(req.result); };
+            tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
+          };
+        });
+      }
+
+      function persistPhotos() {
+        if (!photosReady) return;
+        clearTimeout(photoSaveTimer);
+        photoSaveTimer = setTimeout(() => {
+          photoDb('readwrite', st => st.put(monthPhotos, 'bulan'))
+            .catch(() => showToast('Foto tidak bisa disimpan di peramban ini. Jangan tutup halaman sebelum mencetak.'));
+        }, 300);
+      }
+
+      function storeShownPhoto() {
+        if (shownMonth === null) return;
+        const prev = monthPhotos[shownMonth];
+        const next = state.photoDataUrl ? Object.fromEntries(PHOTO_KEYS.map(k => [k, state[k]])) : undefined;
+        if (PHOTO_KEYS.every(k => (prev && prev[k]) === (next && next[k]))) return;
+        if (next) monthPhotos[shownMonth] = next; else delete monthPhotos[shownMonth];
+        persistPhotos();
+      }
+
+      function syncMonthPhoto() {
+        if (shownMonth === state.month) {
+          storeShownPhoto();
+        } else {
+          shownMonth = state.month;
+          Object.assign(state, NO_PHOTO, monthPhotos[shownMonth]);
+          document.getElementById('photoUploadInput').value = '';
+          syncInputsFromState();
+        }
+        renderMonthPhotoGrid();
+      }
+
+      function renderMonthPhotoGrid() {
+        const locale = LOCALE_DATA[state.lang] || LOCALE_DATA.id;
+        const grid = document.getElementById('monthPhotoGrid');
+        grid.innerHTML = '';
+        for (let m = 0; m < 12; m++) {
+          const p = monthPhotos[m];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `month-photo ${p ? 'has-photo' : ''} ${m === state.month ? 'active' : ''}`;
+          if (p) btn.style.backgroundImage = `url("${p.photoDataUrl}")`;
+          btn.textContent = locale.months[m].slice(0, 3);
+          btn.title = locale.months[m];
+          btn.addEventListener('click', () => updateState({ month: m }));
+          grid.appendChild(btn);
+        }
+        const name = locale.months[state.month];
+        document.getElementById('photoCardTitle').textContent = `Foto Bulan ${name}`;
+        document.getElementById('photoUploadLabel').textContent = `Pilih foto untuk bulan ${name}`;
+      }
+
+      /* Perkecil foto kamera agar 12 foto tetap ringan (masih tajam untuk cetak A4) */
+      function readPhoto(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 2800 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k);
+            c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp', 0.9));
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('foto')); };
+          img.src = url;
+        });
+      }
+
+      async function initMonthPhotos() {
+        const legacy = state.photoDataUrl ? Object.fromEntries(PHOTO_KEYS.map(k => [k, state[k]])) : null;
+        try {
+          monthPhotos = (await photoDb('readonly', st => st.get('bulan'))) || {};
+        } catch (_) {}
+        if (legacy && !Object.keys(monthPhotos).length) monthPhotos[state.month] = legacy;
+        photosReady = true;
+        shownMonth = null;
+        persistPhotos();
+        saveState();
+        renderAllSheets();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        } catch (e) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(photosReady ? { ...state, photoDataUrl: '' } : state));
+        } catch (e) {
+          const fallback = { ...state, photoDataUrl: '' };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback)); } catch (_) {}
+        }
+      }
+
+      /* ========================================================================
+         3. UTILITAS NOTIFIKASI & KONVERSI KALENDER
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getPasaran(year, month, day) {
+        const utcDate = Date.UTC(year, month, day);
+        const daysSinceEpoch = Math.floor(utcDate / 86400000);
+        const idx = (((daysSinceEpoch + 3) % 5) + 5) % 5;
+        return PASARAN_NAMES[idx];
+      }
+
+      function getISOWeekNumber(dateObj) {
+        const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      }
+
+      let hijriFormatter = null;
+      try {
+        hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric'
+        });
+      } catch (e) {
+        hijriFormatter = null;
+      }
+
+      function getHijriParts(year, month, day, offsetDays = 0) {
+        if (!hijriFormatter) return { day: '', month: 1, monthName: '', year: '' };
+        const d = new Date(Date.UTC(year, month, day + offsetDays, 12, 0, 0));
+        const parts = hijriFormatter.formatToParts(d);
+        let hDay = '', hMonth = 1, hYear = '';
+        for (const p of parts) {
+          if (p.type === 'day') hDay = p.value;
+          if (p.type === 'month') hMonth = parseInt(p.value, 10) || 1;
+          if (p.type === 'year') hYear = p.value.replace(/\D/g, '');
+        }
+        return {
+          day: hDay,
+          month: hMonth,
+          monthName: HIJRI_MONTHS_ID[(hMonth - 1) % 12] || '',
+          year: hYear
+        };
+      }
+
+      function getHolidaysForDate(year, month, day) {
+        const list = [];
+        const mm = String(month + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const iso = `${year}-${mm}-${dd}`;
+        const mmdd = `${mm}-${dd}`;
+
+        if (state.autoHolidays) {
+          if (FIXED_ID_HOLIDAYS[mmdd]) {
+            list.push({ title: FIXED_ID_HOLIDAYS[mmdd], type: 'holiday', color: state.textColorHoliday });
+          }
+          const h = getHijriParts(year, month, day, state.hijriOffset);
+          const hd = parseInt(h.day, 10);
+          if (h.month === 1 && hd === 1) list.push({ title: 'Tahun Baru Islam 1 Muharram', type: 'holiday', color: state.textColorHoliday });
+          if (h.month === 3 && hd === 12) list.push({ title: 'Maulid Nabi Muhammad SAW', type: 'holiday', color: state.textColorHoliday });
+          if (h.month === 7 && hd === 27) list.push({ title: 'Isra Mikraj Nabi Muhammad SAW', type: 'holiday', color: state.textColorHoliday });
+          if (h.month === 10 && (hd === 1 || hd === 2)) list.push({ title: 'Hari Raya Idul Fitri', type: 'holiday', color: state.textColorHoliday });
+          if (h.month === 12 && hd === 10) list.push({ title: 'Hari Raya Idul Adha', type: 'holiday', color: state.textColorHoliday });
+        }
+
+        for (const ev of state.customEvents) {
+          if (ev.date === iso) {
+            list.push({
+              title: ev.title,
+              type: ev.type,
+              color: ev.color || (ev.type === 'holiday' ? state.textColorHoliday : state.accentSheetColor)
+            });
+          }
+        }
+        return list;
+      }
+
+      /* ========================================================================
+         4. GENERATOR 8 POLA SVG PROSEDURAL, BINGKAI & ORNAMEN SPIRAL/LUBANG
+         ======================================================================== */
+      function buildPatternSvgDataUri(type, color, opacity, scale) {
+        if (type === 'none' || opacity <= 0) return '';
+        const op = (opacity / 100).toFixed(2);
+        const s = Number(scale) || 54;
+        let inner = '';
+
+        switch (type) {
+          case 'islamic':
+            inner = `
+              <g fill="none" stroke="${color}" stroke-width="1.2" opacity="${op}">
+                <rect x="${s * 0.2}" y="${s * 0.2}" width="${s * 0.6}" height="${s * 0.6}"/>
+                <rect x="${s * 0.2}" y="${s * 0.2}" width="${s * 0.6}" height="${s * 0.6}" transform="rotate(45 ${s / 2} ${s / 2})"/>
+                <circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.14}"/>
+              </g>`;
+            break;
+          case 'terrazzo':
+            inner = `
+              <g fill="${color}" opacity="${op}">
+                <polygon points="${s * 0.15},${s * 0.22} ${s * 0.34},${s * 0.14} ${s * 0.28},${s * 0.36}"/>
+                <polygon points="${s * 0.68},${s * 0.18} ${s * 0.86},${s * 0.28} ${s * 0.78},${s * 0.44} ${s * 0.62},${s * 0.35}"/>
+                <polygon points="${s * 0.42},${s * 0.62} ${s * 0.58},${s * 0.58} ${s * 0.54},${s * 0.76} ${s * 0.38},${s * 0.74}"/>
+                <circle cx="${s * 0.18}" cy="${s * 0.78}" r="${s * 0.05}"/>
+                <circle cx="${s * 0.82}" cy="${s * 0.76}" r="${s * 0.06}"/>
+              </g>`;
+            break;
+          case 'batik':
+            inner = `
+              <g fill="none" stroke="${color}" stroke-width="1.15" opacity="${op}">
+                <ellipse cx="${s / 2}" cy="${s * 0.24}" rx="${s * 0.14}" ry="${s * 0.23}"/>
+                <ellipse cx="${s / 2}" cy="${s * 0.76}" rx="${s * 0.14}" ry="${s * 0.23}"/>
+                <ellipse cx="${s * 0.24}" cy="${s / 2}" rx="${s * 0.23}" ry="${s * 0.14}"/>
+                <ellipse cx="${s * 0.76}" cy="${s / 2}" rx="${s * 0.23}" ry="${s * 0.14}"/>
+                <circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.06}" fill="${color}"/>
+              </g>`;
+            break;
+          case 'waves':
+            inner = `
+              <g fill="none" stroke="${color}" stroke-width="1.2" opacity="${op}">
+                <path d="M0 ${s * 0.35} Q ${s * 0.25} ${s * 0.15}, ${s * 0.5} ${s * 0.35} T ${s} ${s * 0.35}"/>
+                <path d="M0 ${s * 0.75} Q ${s * 0.25} ${s * 0.55}, ${s * 0.5} ${s * 0.75} T ${s} ${s * 0.75}"/>
+              </g>`;
+            break;
+          case 'grid':
+            inner = `<path d="M ${s} 0 L 0 0 0 ${s}" fill="none" stroke="${color}" stroke-width="1" opacity="${op}"/>`;
+            break;
+          case 'concentric':
+            inner = `
+              <g fill="none" stroke="${color}" stroke-width="1" opacity="${op}">
+                <circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.18}"/>
+                <circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.34}"/>
+                <circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.48}"/>
+              </g>`;
+            break;
+          case 'botanical':
+            inner = `
+              <g fill="none" stroke="${color}" stroke-width="1.2" opacity="${op}">
+                <path d="M${s * 0.2} ${s * 0.8} Q ${s * 0.5} ${s * 0.5}, ${s * 0.8} ${s * 0.2}"/>
+                <path d="M${s * 0.45} ${s * 0.55} Q ${s * 0.32} ${s * 0.35}, ${s * 0.52} ${s * 0.32} Q ${s * 0.55} ${s * 0.5}, ${s * 0.45} ${s * 0.55} Z"/>
+                <path d="M${s * 0.55} ${s * 0.45} Q ${s * 0.75} ${s * 0.48}, ${s * 0.68} ${s * 0.68} Q ${s * 0.5} ${s * 0.65}, ${s * 0.55} ${s * 0.45} Z"/>
+              </g>`;
+            break;
+          case 'dots':
+            inner = `<circle cx="${s / 2}" cy="${s / 2}" r="${Math.max(1.6, s * 0.06)}" fill="${color}" opacity="${op}"/>`;
+            break;
+        }
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${inner}</svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      }
+
+      function buildFrameHtml(frameStyle, accentColor, marginMm) {
+        if (frameStyle === 'none') return '';
+        const inset = Math.max(6, marginMm * 0.65);
+        if (frameStyle === 'thin-line') {
+          return `<div style="position:absolute;inset:${inset}mm;border:1.5px solid ${accentColor};opacity:0.65;"></div>`;
+        }
+        if (frameStyle === 'double-classic') {
+          return `
+            <div style="position:absolute;inset:${inset}mm;border:2px solid ${accentColor};opacity:0.7;"></div>
+            <div style="position:absolute;inset:${inset + 2}mm;border:0.8px solid ${accentColor};opacity:0.5;"></div>`;
+        }
+        if (frameStyle === 'bold-border') {
+          return `<div style="position:absolute;inset:${inset * 0.6}mm;border:5px solid ${accentColor};opacity:0.85;"></div>`;
+        }
+        if (frameStyle === 'corner-ornament') {
+          return `
+            <div style="position:absolute;inset:${inset}mm;border:1px solid ${accentColor};opacity:0.45;"></div>
+            <svg style="position:absolute;inset:${inset - 1}mm;width:calc(100% - ${(inset - 1) * 2}mm);height:calc(100% - ${(inset - 1) * 2}mm);" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M0,6 L0,0 L6,0 M94,0 L100,0 L100,6 M100,94 L100,100 L94,100 M6,100 L0,100 L0,94" fill="none" stroke="${accentColor}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
+            </svg>`;
+        }
+        return '';
+      }
+
+      function buildTopOrnamentHtml(ornamentType, accentColor) {
+        if (ornamentType === 'none') return '';
+        if (ornamentType === 'punch-hole') {
+          return `
+            <svg style="position:absolute;top:4.5mm;left:50%;transform:translateX(-50%);width:14mm;height:14mm;" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="8" fill="#e5e7eb" stroke="${accentColor}" stroke-width="2.5"/>
+              <circle cx="20" cy="20" r="5" fill="#d1d5db"/>
+            </svg>`;
+        }
+        if (ornamentType === 'spiral-wire') {
+          const rings = [];
+          for (let i = 0; i < 13; i++) {
+            const x = 14 + i * 22;
+            rings.push(`
+              <circle cx="${x}" cy="14" r="3.4" fill="#374151"/>
+              <path d="M ${x - 1.5} 0 L ${x - 1.5} 14 M ${x + 1.5} 0 L ${x + 1.5} 14" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+            `);
+          }
+          return `<svg style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:86%;height:9mm;" viewBox="0 0 292 22" preserveAspectRatio="none">${rings.join('')}</svg>`;
+        }
+        if (ornamentType === 'binder-clip') {
+          return `
+            <svg style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:22mm;height:11mm;" viewBox="0 0 80 40">
+              <path d="M28,16 L28,6 C28,2 52,2 52,6 L52,16" fill="none" stroke="${accentColor}" stroke-width="2.5"/>
+              <rect x="20" y="14" width="40" height="18" rx="3" fill="${accentColor}"/>
+              <line x1="24" y1="28" x2="56" y2="28" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+            </svg>`;
+        }
+        return '';
+      }
+
+      /* ========================================================================
+         5. RENDER LEMBAR KALENDER (SINGLE & 12 BULAN)
+         ======================================================================== */
+      /* Posisi potongan: geser memilih bagian foto asli yang tampil di bingkai */
+      function photoCropCss() {
+        const ox = 50 - state.photoX, oy = 50 - state.photoY;
+        const whole = state.photoFit === 'contain';
+        const px = whole ? 50 + state.photoX : ox, py = whole ? 50 + state.photoY : oy;
+        return `object-fit:${state.photoFit};object-position:${px}% ${py}%;transform-origin:${ox}% ${oy}%;transform:scale(${state.photoScale / 100}) rotate(${state.photoRotate}deg);`;
+      }
+
+      function buildPhotoElementHtml() {
+        if (!state.photoDataUrl) return '';
+        const filter = `brightness(${state.photoBrightness}%) contrast(${state.photoContrast}%) saturate(${state.photoSaturate}%) blur(${state.photoBlur}px)`;
+        return `<img class="sheet-bg-photo" src="${state.photoDataUrl}" alt="Latar Kalender" style="width:100%;height:100%;${photoCropCss()}filter:${filter};">`;
+      }
+
+      function renderSingleSheetHtml(year, month) {
+        const paper = PAPER_SPECS[state.paperFormat] || PAPER_SPECS['a4-p'];
+        const locale = LOCALE_DATA[state.lang] || LOCALE_DATA.id;
+        const monthName = locale.months[month];
+
+        const colorStops = state.useThirdColor
+          ? `${state.bgColor1}, ${state.bgColor2}, ${state.bgColor3}`
+          : `${state.bgColor1}, ${state.bgColor2}`;
+
+        let bgCss = state.bgColor1;
+        if (state.bgBaseMode === 'linear') {
+          bgCss = `linear-gradient(${state.gradAngle}deg, ${colorStops})`;
+        } else if (state.bgBaseMode === 'radial') {
+          bgCss = `radial-gradient(circle at center, ${colorStops})`;
+        }
+
+        const patternUri = buildPatternSvgDataUri(state.patternType, state.patternColor, state.patternOpacity, state.patternScale);
+        const overlayRgba = hexToRgba(state.overlayColor, state.overlayOpacity / 100);
+
+        let hijriHeaderRange = '';
+        if (state.showHijri) {
+          const hStart = getHijriParts(year, month, 1, state.hijriOffset);
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const hEnd = getHijriParts(year, month, daysInMonth, state.hijriOffset);
+          hijriHeaderRange = hStart.monthName === hEnd.monthName
+            ? `${hStart.monthName} ${hStart.year} H`
+            : `${hStart.monthName} – ${hEnd.monthName} ${hEnd.year} H`;
+        }
+
+        const orderedDayNames = [];
+        if (state.showWeekNumbers) {
+          orderedDayNames.push(`<div class="weeknum-header">WK</div>`);
+        }
+        for (let i = 0; i < 7; i++) {
+          const dayIdx = (i + Number(state.weekStart)) % 7;
+          const isSun = dayIdx === 0;
+          const isFri = dayIdx === 5;
+          let color = state.textColorMain;
+          if (isSun) color = state.textColorHoliday;
+          else if (isFri && state.fridayHoliday) color = state.textColorHoliday;
+          else if (isFri) color = state.textColorFriday;
+
+          orderedDayNames.push(`<div style="color:${color};">${locale.daysShortSun[dayIdx]}</div>`);
+        }
+
+        const firstDayOfMonth = new Date(year, month, 1).getDay();
+        const leadDays = (firstDayOfMonth - Number(state.weekStart) + 7) % 7;
+        const startDate = new Date(year, month, 1 - leadDays);
+
+        const cellsHtml = [];
+        const monthlyNotes = [];
+        const seenNotes = new Set();
+
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          if (state.showWeekNumbers && i % 7 === 0) {
+            cellsHtml.push(`<div class="weeknum-cell">${getISOWeekNumber(cellDate)}</div>`);
+          }
+
+          const cYear = cellDate.getFullYear();
+          const cMonth = cellDate.getMonth();
+          const cDay = cellDate.getDate();
+          const dow = cellDate.getDay();
+          const isCurrentMonth = cMonth === month;
+
+          const holidays = isCurrentMonth ? getHolidaysForDate(cYear, cMonth, cDay) : [];
+          const hasRedHoliday = holidays.some(h => h.type === 'holiday');
+          const isSpecialRed = dow === 0 || hasRedHoliday || (dow === 5 && state.fridayHoliday);
+
+          let numColor = state.textColorMain;
+          if (isSpecialRed) {
+            numColor = state.textColorHoliday;
+          } else if (dow === 5) {
+            numColor = state.textColorFriday;
+          }
+
+          // Penanda Tanggal Merah / Spesial
+          let markerClass = '';
+          let markerInlineStyle = `font-size:${state.dateFontSize}px;color:${numColor};`;
+          if (isSpecialRed && isCurrentMonth && state.holidayMarker !== 'none') {
+            markerClass = `marker-${state.holidayMarker}`;
+            if (state.holidayMarker === 'circle' || state.holidayMarker === 'octagon') {
+              markerInlineStyle += `background-color:${numColor};`;
+            }
+          }
+
+          let hijriHtml = '';
+          if (state.showHijri) {
+            const hp = getHijriParts(cYear, cMonth, cDay, state.hijriOffset);
+            hijriHtml = `<span class="hijri-num">${hp.day}</span>`;
+          }
+
+          let pasaranHtml = '';
+          if (state.showPasaran) {
+            pasaranHtml = `<span class="pasaran-label">${getPasaran(cYear, cMonth, cDay)}</span>`;
+          }
+
+          let badgeHtml = '';
+          if (holidays.length > 0) {
+            const firstH = holidays[0];
+            const badgeColor = firstH.color || (firstH.type === 'holiday' ? state.textColorHoliday : state.accentSheetColor);
+            badgeHtml = `<div class="event-badge-mini" style="color:${badgeColor};background:${hexToRgba(badgeColor, 0.14)};">${escapeHtml(firstH.title)}</div>`;
+            for (const h of holidays) {
+              const key = `${cDay}-${h.title}`;
+              if (!seenNotes.has(key)) {
+                seenNotes.add(key);
+                monthlyNotes.push({ day: cDay, title: h.title, color: h.color || state.textColorHoliday });
+              }
+            }
+          }
+
+          cellsHtml.push(`
+            <div class="day-cell style-${state.cellStyle} ${isCurrentMonth ? '' : 'outside-month'}">
+              <div class="day-cell-top">
+                <span class="gregorian-num ${markerClass}" style="${markerInlineStyle}">${cDay}</span>
+                ${hijriHtml}
+              </div>
+              <div class="day-cell-bottom">
+                ${pasaranHtml}
+                ${badgeHtml}
+              </div>
+            </div>
+          `);
+        }
+
+        const footerNotesHtml = monthlyNotes.length > 0
+          ? monthlyNotes.map(n => `<span class="holiday-note-item"><span class="note-dot" style="background:${n.color};"></span><strong>${n.day} ${monthName.slice(0, 3)}:</strong> ${escapeHtml(n.title)}</span>`).join('')
+          : `<span style="opacity:0.7;">${escapeHtml(state.quoteText)}</span>`;
+
+        const monthlyNotesBoxHtml = state.showMonthlyNotesBox
+          ? `<div class="cal-notes-box" style="border-color:${hexToRgba(state.accentSheetColor, 0.45)};"><span class="cal-notes-box-title">Catatan Bulan ${monthName}</span></div>`
+          : '';
+
+        const yearHtml = state.yearBadge
+          ? `<div class="year-badge-pill" style="background:${state.accentSheetColor};color:#ffffff;">${year}</div>`
+          : `<div class="cal-year-title" style="color:${state.accentSheetColor};">${year}</div>`;
+
+        const isSplit = state.layout !== 'full';
+        const photoHtml = buildPhotoElementHtml();
+        const dragClass = state.photoDataUrl ? 'draggable-photo' : '';
+
+        const calendarZoneHtml = `
+          <div class="calendar-main-zone" style="padding:${state.paperMargin}mm;">
+            <header class="cal-header align-${state.headerAlign}" style="border-color:${state.accentSheetColor};">
+              <div class="cal-header-left">
+                ${state.brandText ? `<div class="cal-custom-brand" style="color:${state.accentSheetColor};">${escapeHtml(state.brandText)}</div>` : ''}
+                <div class="cal-month-title" style="font-size:${state.titleFontSize}px;">${monthName}</div>
+                ${hijriHeaderRange ? `<div class="cal-hijri-sub">${hijriHeaderRange}</div>` : ''}
+              </div>
+              <div class="cal-header-right">
+                ${yearHtml}
+                ${state.quoteText && monthlyNotes.length > 0 ? `<div class="cal-quote-top">${escapeHtml(state.quoteText)}</div>` : ''}
+              </div>
+            </header>
+
+            <div class="cal-grid-wrap">
+              <div class="cal-weekdays ${state.showWeekNumbers ? 'with-weeknum' : ''}" style="border-bottom:1px solid ${hexToRgba(state.accentSheetColor, 0.25)};">
+                ${orderedDayNames.join('')}
+              </div>
+              <div class="cal-days-grid ${state.showWeekNumbers ? 'with-weeknum' : ''}">
+                ${cellsHtml.join('')}
+              </div>
+            </div>
+
+            ${monthlyNotesBoxHtml}
+
+            <footer class="cal-footer">
+              <div class="holiday-notes-list">${footerNotesHtml}</div>
+              ${state.footerText ? `<div class="cal-footer-brand">${escapeHtml(state.footerText)}</div>` : ''}
+            </footer>
+          </div>
+        `;
+
+        let bodyInnerHtml = '';
+        if (isSplit) {
+          const placeholderBg = state.photoDataUrl
+            ? ''
+            : `background:${hexToRgba(state.accentSheetColor, 0.1)};border:1.5px dashed ${hexToRgba(state.accentSheetColor, 0.35)};`;
+          const placeholderCaption = !state.photoDataUrl
+            ? `<div style="margin:auto;text-align:center;opacity:0.65;font-size:0.78em;padding:12px;">Area Visual (${state.photoShape})<br><small>Unggah foto di tab Latar</small></div>`
+            : '';
+
+          let shapeInnerHtml = '';
+          if (state.photoShape === 'polaroid') {
+            shapeInnerHtml = `
+              <div class="washi-tape" style="background:${state.accentSheetColor};"></div>
+              <div class="photo-shape-frame shape-polaroid">
+                <div class="polaroid-inner" style="${placeholderBg}">
+                  <div class="sheet-bg-photo-wrap ${dragClass}">${photoHtml}</div>
+                  ${placeholderCaption}
+                </div>
+              </div>`;
+          } else {
+            shapeInnerHtml = `
+              <div class="photo-shape-frame shape-${state.photoShape}" style="${placeholderBg}">
+                <div class="sheet-bg-photo-wrap ${dragClass}">${photoHtml}</div>
+                ${placeholderCaption}
+              </div>`;
+          }
+
+          bodyInnerHtml = `
+            <div class="sheet-content layout-${state.layout}">
+              <div class="photo-slot-outer shape-${state.photoShape}">
+                ${shapeInnerHtml}
+              </div>
+              ${calendarZoneHtml}
+            </div>
+          `;
+        } else {
+          bodyInnerHtml = `
+            <div class="sheet-content">
+              ${calendarZoneHtml}
+            </div>
+          `;
+        }
+
+        return `
+          <article data-month="${month}" class="calendar-sheet ${paper.w > paper.h ? 'is-landscape' : ''} ${state.cropMarks ? 'show-crops' : ''}"
+            style="width:${paper.w}mm;height:${paper.h}mm;border-radius:${state.cornerRadius}px;font-family:${state.fontFamily};color:${state.textColorMain};">
+            <div class="sheet-bg-base" style="background:${bgCss};"></div>
+            <div class="sheet-bg-pattern" style="background-image:${patternUri};background-repeat:repeat;"></div>
+            ${!isSplit && photoHtml ? `<div class="sheet-bg-photo-wrap ${dragClass}">${photoHtml}</div>` : ''}
+            <div class="sheet-bg-overlay" style="background:${overlayRgba};"></div>
+            <div class="sheet-frame-border">${buildFrameHtml(state.frameStyle, state.accentSheetColor, state.paperMargin)}</div>
+            <div class="sheet-ornament-layer">${buildTopOrnamentHtml(state.topOrnament, state.accentSheetColor)}</div>
+            <div class="crop-marks">
+              <span class="crop-mark crop-tl"></span>
+              <span class="crop-mark crop-tr"></span>
+              <span class="crop-mark crop-bl"></span>
+              <span class="crop-mark crop-br"></span>
+            </div>
+            ${bodyInnerHtml}
+          </article>
+        `;
+      }
+
+      /* Kecilkan kepala kalender bila baris tanggal terlalu sempit (mis. kertas kalender meja) */
+      function fitSheets(root) {
+        root.querySelectorAll('.calendar-sheet').forEach(sheet => {
+          const header = sheet.querySelector('.cal-header');
+          const grid = sheet.querySelector('.cal-days-grid');
+          const quote = sheet.querySelector('.cal-quote-top');
+          let zoom = 1;
+          while (grid.offsetHeight < 190 && zoom > 0.5) {
+            zoom -= 0.05;
+            header.style.zoom = zoom;
+          }
+          if (grid.offsetHeight < 190 && quote) quote.style.display = 'none';
+        });
+      }
+
+      function renderMonthSheet(year, month) {
+        const current = Object.fromEntries(PHOTO_KEYS.map(k => [k, state[k]]));
+        Object.assign(state, NO_PHOTO, monthPhotos[month]);
+        const html = renderSingleSheetHtml(year, month);
+        Object.assign(state, current);
+        return html;
+      }
+
+      function renderAllSheets() {
+        syncMonthPhoto();
+        const wrapper = document.getElementById('paperScalerWrapper');
+        const paper = PAPER_SPECS[state.paperFormat] || PAPER_SPECS['a4-p'];
+
+        document.getElementById('dynamicPrintPageStyle').textContent = `
+          @media print {
+            @page { size: ${paper.cssSize}; margin: 0; }
+          }
+        `;
+
+        let html = '';
+        if (state.printMode === 'full-year') {
+          for (let m = 0; m < 12; m++) {
+            html += renderMonthSheet(state.year, m);
+          }
+        } else {
+          html = renderSingleSheetHtml(state.year, state.month);
+        }
+        wrapper.innerHTML = html;
+        fitSheets(wrapper);
+
+        const locale = LOCALE_DATA[state.lang] || LOCALE_DATA.id;
+        const periodLabel = state.printMode === 'full-year'
+          ? `Tahun ${state.year} (12 Bulan)`
+          : `${locale.months[state.month]} ${state.year}`;
+        document.getElementById('stagePeriodLabel').textContent = periodLabel;
+        document.getElementById('fsPeriodLabel').textContent = periodLabel;
+
+        const fsOverlay = document.getElementById('fullscreenOverlay');
+        if (fsOverlay.classList.contains('active')) {
+          renderFullscreenPreview();
+        }
+
+        applyPreviewZoom();
+      }
+
+      /* ========================================================================
+         6. AUTO-FIT ZOOM, DRAG FOTO DI KANVAS, FULLSCREEN & EKSPOR PNG HD
+         ======================================================================== */
+      function applyPreviewZoom() {
+        const viewport = document.getElementById('paperViewport');
+        const wrapper = document.getElementById('paperScalerWrapper');
+        const firstSheet = wrapper.querySelector('.calendar-sheet');
+        if (!firstSheet) return;
+
+        const paper = PAPER_SPECS[state.paperFormat] || PAPER_SPECS['a4-p'];
+        const sheetPxW = paper.w * 3.7795275591;
+        const sheetPxH = paper.h * 3.7795275591;
+        const availW = Math.max(220, viewport.clientWidth - 32);
+        const availH = Math.max(180, viewport.clientHeight - 28);
+
+        let scale = 1;
+        if (zoomMode === 'auto') {
+          const scaleW = availW / sheetPxW;
+          const scaleH = state.printMode === 'single' ? (availH / sheetPxH) : 1;
+          scale = Math.min(1, scaleW, scaleH);
+          document.getElementById('zoomPercentLabel').textContent = `Auto (${Math.round(scale * 100)}%)`;
+        } else {
+          scale = zoomMode / 100;
+          document.getElementById('zoomPercentLabel').textContent = `${zoomMode}%`;
+        }
+
+        wrapper.style.transform = `scale(${scale})`;
+        const totalSheets = wrapper.children.length;
+        const totalUnscaledH = totalSheets * sheetPxH + (totalSheets - 1) * 20;
+        wrapper.style.height = `${totalUnscaledH * scale}px`;
+      }
+
+      function renderFullscreenPreview() {
+        const fsViewport = document.getElementById('fullscreenViewport');
+        const paper = PAPER_SPECS[state.paperFormat] || PAPER_SPECS['a4-p'];
+        const sheetPxW = paper.w * 3.7795275591;
+        const availW = Math.max(260, window.innerWidth - 36);
+        const scale = Math.min(1, availW / sheetPxW);
+
+        fsViewport.innerHTML = `<div style="transform:scale(${scale});transform-origin:top center;display:flex;flex-direction:column;gap:24px;">${document.getElementById('paperScalerWrapper').innerHTML}</div>`;
+      }
+
+      function initCanvasPhotoDrag() {
+        const wrapper = document.getElementById('paperScalerWrapper');
+        let dragging = false;
+        let startX = 0, startY = 0;
+        let origPhotoX = 0, origPhotoY = 0;
+
+        let boxW = 1, boxH = 1, dragSheet = null;
+
+        wrapper.addEventListener('pointerdown', (e) => {
+          const sheet = e.target.closest('.calendar-sheet');
+          if (!sheet) return;
+          // Pada tampilan 12 bulan, menyentuh lembar lain memilih bulan tersebut
+          if (Number(sheet.dataset.month) !== state.month) {
+            state.month = Number(sheet.dataset.month);
+            syncMonthPhoto();
+          }
+          if (!state.photoDataUrl) return;
+          // Pada "Latar Penuh" foto berada di belakang teks, jadi seluruh lembar bisa diseret
+          const target = e.target.closest('.draggable-photo') || (state.layout === 'full' ? sheet : null);
+          if (!target) return;
+          dragSheet = sheet;
+          const box = target.getBoundingClientRect();
+          boxW = box.width || 1;
+          boxH = box.height || 1;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origPhotoX = state.photoX;
+          origPhotoY = state.photoY;
+          target.setPointerCapture(e.pointerId);
+        });
+
+        wrapper.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const clamp = v => Math.max(-50, Math.min(50, Math.round(v)));
+          state.photoX = clamp(origPhotoX + (e.clientX - startX) / boxW * 100);
+          state.photoY = clamp(origPhotoY + (e.clientY - startY) / boxH * 100);
+
+          document.getElementById('photoX').value = state.photoX;
+          document.getElementById('valPhotoX').textContent = `${state.photoX}%`;
+          document.getElementById('photoY').value = state.photoY;
+          document.getElementById('valPhotoY').textContent = `${state.photoY}%`;
+
+          dragSheet.querySelectorAll('.sheet-bg-photo').forEach(img => {
+            img.style.cssText += photoCropCss();
+          });
+        });
+
+        const endDrag = () => {
+          if (dragging) {
+            dragging = false;
+            storeShownPhoto();
+            saveState();
+          }
+        };
+        wrapper.addEventListener('pointerup', endDrag);
+        wrapper.addEventListener('pointercancel', endDrag);
+      }
+
+      function exportSheetToPng() {
+        showToast('Merender gambar PNG resolusi tinggi...');
+        try {
+          const paper = PAPER_SPECS[state.paperFormat] || PAPER_SPECS['a4-p'];
+          const scaleFactor = 6;
+          const cw = Math.round(paper.w * scaleFactor);
+          const ch = Math.round(paper.h * scaleFactor);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+
+          if (state.bgBaseMode === 'linear') {
+            const rad = (state.gradAngle - 90) * Math.PI / 180;
+            const x1 = cw / 2 - Math.cos(rad) * cw / 2;
+            const y1 = ch / 2 - Math.sin(rad) * ch / 2;
+            const x2 = cw / 2 + Math.cos(rad) * cw / 2;
+            const y2 = ch / 2 + Math.sin(rad) * ch / 2;
+            const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+            grad.addColorStop(0, state.bgColor1);
+            if (state.useThirdColor) {
+              grad.addColorStop(0.5, state.bgColor2);
+              grad.addColorStop(1, state.bgColor3);
+            } else {
+              grad.addColorStop(1, state.bgColor2);
+            }
+            ctx.fillStyle = grad;
+          } else if (state.bgBaseMode === 'radial') {
+            const grad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, Math.max(cw, ch) * 0.7);
+            grad.addColorStop(0, state.bgColor1);
+            if (state.useThirdColor) {
+              grad.addColorStop(0.5, state.bgColor2);
+              grad.addColorStop(1, state.bgColor3);
+            } else {
+              grad.addColorStop(1, state.bgColor2);
+            }
+            ctx.fillStyle = grad;
+          } else {
+            ctx.fillStyle = state.bgColor1;
+          }
+          ctx.fillRect(0, 0, cw, ch);
+
+          const finishRenderTextAndSave = () => {
+            if (state.overlayOpacity > 0) {
+              ctx.fillStyle = hexToRgba(state.overlayColor, state.overlayOpacity / 100);
+              ctx.fillRect(0, 0, cw, ch);
+            }
+
+            const marginPx = state.paperMargin * scaleFactor;
+            let calX = marginPx;
+            let calY = marginPx;
+            let calW = cw - marginPx * 2;
+            let calH = ch - marginPx * 2;
+
+            if (state.layout === 'split-top') {
+              calY = ch * 0.42 + marginPx * 0.6;
+              calH = ch * 0.58 - marginPx * 1.4;
+            } else if (state.layout === 'split-side' || state.layout === 'desk-card') {
+              calX = cw * 0.45 + marginPx * 0.6;
+              calW = cw * 0.55 - marginPx * 1.4;
+            }
+
+            const locale = LOCALE_DATA[state.lang] || LOCALE_DATA.id;
+            const monthName = locale.months[state.month];
+
+            ctx.fillStyle = state.accentSheetColor;
+            ctx.font = `700 ${Math.round(11 * (scaleFactor / 3.78))}px sans-serif`;
+            ctx.textAlign = state.headerAlign === 'center' ? 'center' : (state.headerAlign === 'right' ? 'right' : 'left');
+            const headerAnchorX = state.headerAlign === 'center' ? calX + calW / 2 : (state.headerAlign === 'right' ? calX + calW : calX);
+
+            if (state.brandText) {
+              ctx.fillText(state.brandText.toUpperCase(), headerAnchorX, calY + 18);
+            }
+
+            ctx.fillStyle = state.textColorMain;
+            ctx.font = `800 ${Math.round(state.titleFontSize * (scaleFactor / 3.78))}px sans-serif`;
+            ctx.fillText(monthName, headerAnchorX, calY + 18 + state.titleFontSize * (scaleFactor / 3.78));
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = state.accentSheetColor;
+            ctx.font = `300 ${Math.round(30 * (scaleFactor / 3.78))}px sans-serif`;
+            ctx.fillText(String(state.year), calX + calW, calY + 46);
+
+            const gridTop = calY + 76;
+            ctx.strokeStyle = state.accentSheetColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(calX, gridTop - 12);
+            ctx.lineTo(calX + calW, gridTop - 12);
+            ctx.stroke();
+
+            const cols = 7;
+            const colW = calW / cols;
+            ctx.textAlign = 'center';
+            ctx.font = `700 ${Math.round(12 * (scaleFactor / 3.78))}px sans-serif`;
+            for (let i = 0; i < 7; i++) {
+              const dayIdx = (i + Number(state.weekStart)) % 7;
+              ctx.fillStyle = dayIdx === 0 ? state.textColorHoliday : (dayIdx === 5 ? state.textColorFriday : state.textColorMain);
+              ctx.fillText(locale.daysShortSun[dayIdx].toUpperCase(), calX + colW * i + colW / 2, gridTop + 10);
+            }
+
+            const daysTop = gridTop + 26;
+            const daysH = calH - 120;
+            const rowH = daysH / 6;
+            const firstDay = new Date(state.year, state.month, 1).getDay();
+            const leadDays = (firstDay - Number(state.weekStart) + 7) % 7;
+            const startDate = new Date(state.year, state.month, 1 - leadDays);
+
+            for (let i = 0; i < 42; i++) {
+              const r = Math.floor(i / 7);
+              const c = i % 7;
+              const cellX = calX + c * colW;
+              const cellY = daysTop + r * rowH;
+
+              const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+              const isCur = d.getMonth() === state.month;
+              const dow = d.getDay();
+              const holidays = isCur ? getHolidaysForDate(d.getFullYear(), d.getMonth(), d.getDate()) : [];
+              const isHol = holidays.some(h => h.type === 'holiday');
+
+              ctx.save();
+              if (!isCur) ctx.globalAlpha = 0.28;
+
+              if (state.cellStyle === 'solid' || state.cellStyle === 'emboss') {
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.fillRect(cellX + 3, cellY + 3, colW - 6, rowH - 6);
+              } else if (state.cellStyle === 'bordered') {
+                ctx.strokeStyle = 'rgba(128,128,128,0.35)';
+                ctx.strokeRect(cellX + 2, cellY + 2, colW - 4, rowH - 4);
+              }
+
+              ctx.fillStyle = (dow === 0 || isHol) ? state.textColorHoliday : (dow === 5 ? state.textColorFriday : state.textColorMain);
+              ctx.textAlign = 'left';
+              ctx.font = `800 ${Math.round(state.dateFontSize * (scaleFactor / 3.78))}px sans-serif`;
+              ctx.fillText(String(d.getDate()), cellX + 10, cellY + state.dateFontSize * (scaleFactor / 3.78) + 8);
+
+              if (state.showHijri) {
+                const hp = getHijriParts(d.getFullYear(), d.getMonth(), d.getDate(), state.hijriOffset);
+                ctx.textAlign = 'right';
+                ctx.font = `600 ${Math.round(10 * (scaleFactor / 3.78))}px sans-serif`;
+                ctx.fillText(String(hp.day), cellX + colW - 10, cellY + 20);
+              }
+
+              if (state.showPasaran) {
+                ctx.textAlign = 'left';
+                ctx.font = `600 ${Math.round(9 * (scaleFactor / 3.78))}px sans-serif`;
+                ctx.fillText(getPasaran(d.getFullYear(), d.getMonth(), d.getDate()), cellX + 10, cellY + rowH - 10);
+              }
+              ctx.restore();
+            }
+
+            ctx.fillStyle = state.textColorMain;
+            ctx.textAlign = 'left';
+            ctx.font = `600 ${Math.round(10 * (scaleFactor / 3.78))}px sans-serif`;
+            ctx.fillText(state.quoteText || '', calX, calY + calH - 4);
+
+            const link = document.createElement('a');
+            link.download = `KalenderStudio-${monthName}-${state.year}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Gambar PNG HD berhasil diunduh!');
+          };
+
+          if (state.photoDataUrl) {
+            const img = new Image();
+            img.onload = () => {
+              ctx.save();
+              ctx.filter = `brightness(${state.photoBrightness}%) contrast(${state.photoContrast}%) saturate(${state.photoSaturate}%) blur(${state.photoBlur}px)`;
+              let targetW = cw, targetH = ch;
+              if (state.layout === 'split-top') targetH = ch * 0.42;
+              else if (state.layout === 'split-side' || state.layout === 'desk-card') targetW = cw * 0.45;
+
+              ctx.beginPath();
+              ctx.rect(0, 0, targetW, targetH);
+              ctx.clip();
+
+              const rx = targetW / img.width, ry = targetH / img.height;
+              const fit = state.photoFit === 'contain' ? Math.min(rx, ry) : Math.max(rx, ry);
+              const w = img.width * (state.photoFit === 'fill' ? rx : fit);
+              const h = img.height * (state.photoFit === 'fill' ? ry : fit);
+              const ox = (50 - state.photoX) / 100, oy = (50 - state.photoY) / 100;
+              const whole = state.photoFit === 'contain';
+              const px = whole ? 1 - ox : ox, py = whole ? 1 - oy : oy;
+              ctx.translate(targetW * ox, targetH * oy);
+              ctx.scale(state.photoScale / 100, state.photoScale / 100);
+              ctx.rotate(state.photoRotate * Math.PI / 180);
+              ctx.drawImage(img, (targetW - w) * px - targetW * ox, (targetH - h) * py - targetH * oy, w, h);
+              ctx.restore();
+              finishRenderTextAndSave();
+            };
+            img.onerror = finishRenderTextAndSave;
+            img.src = state.photoDataUrl;
+          } else {
+            finishRenderTextAndSave();
+          }
+        } catch (err) {
+          showToast('Gunakan tombol Cetak / PDF untuk hasil resolusi penuh.');
+        }
+      }
+
+      /* ========================================================================
+         7. SINKRONISASI KONTROL UI & EVENT LISTENERS
+         ======================================================================== */
+      function renderInstantThemesGrid() {
+        const grid = document.getElementById('instantThemeGrid');
+        grid.innerHTML = INSTANT_THEMES.map(t => `
+          <button type="button" class="theme-preset-card ${state.activePresetId === t.id ? 'active' : ''}" data-theme-preset="${t.id}">
+            <div class="theme-swatch-dots">
+              <span style="background:${t.swatches[0]};"></span>
+              <span style="background:${t.swatches[1]};"></span>
+              <span style="background:${t.swatches[2]};"></span>
+            </div>
+            <div style="overflow:hidden;">
+              <div style="font-size:0.74rem;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</div>
+              <div style="font-size:0.65rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.desc}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      function populateMonthDropdown() {
+        const sel = document.getElementById('selectMonth');
+        const locale = LOCALE_DATA[state.lang] || LOCALE_DATA.id;
+        sel.innerHTML = locale.months.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+        sel.value = state.month;
+      }
+
+      function renderCustomEventsList() {
+        const listEl = document.getElementById('customEventsList');
+        document.getElementById('customEventsCount').textContent = state.customEvents.length;
+        if (state.customEvents.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:8px;">Belum ada agenda pribadi ditambahkan.</div>`;
+          return;
+        }
+        listEl.innerHTML = state.customEvents.map(ev => `
+          <div class="list-item">
+            <div class="list-item-info">
+              <span class="list-item-title"><span class="note-dot" style="background:${ev.color || '#dc2626'};margin-right:5px;"></span>${escapeHtml(ev.title)}</span>
+              <span class="list-item-sub">${ev.date} • ${ev.type === 'holiday' ? 'Tanggal Merah' : 'Agenda'}</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="neu-btn" data-edit-event="${ev.id}" style="padding:3px 7px;min-height:26px;">Edit</button>
+              <button class="neu-btn" data-del-event="${ev.id}" style="padding:3px 7px;min-height:26px;color:#dc2626;">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderPresetsList() {
+        const listEl = document.getElementById('presetList');
+        let presets = [];
+        try { presets = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); } catch (e) {}
+        if (presets.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:8px;">Belum ada preset tersimpan.</div>`;
+          return;
+        }
+        listEl.innerHTML = presets.map((p, idx) => `
+          <div class="list-item">
+            <div class="list-item-info">
+              <span class="list-item-title">${escapeHtml(p.name)}</span>
+              <span class="list-item-sub">${PAPER_SPECS[p.data.paperFormat]?.name || 'A4'} • ${p.data.patternType}</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="neu-btn" data-load-preset="${idx}" style="padding:4px 8px;min-height:28px;">Pakai</button>
+              <button class="neu-btn" data-del-preset="${idx}" style="padding:4px 8px;min-height:28px;color:#dc2626;">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function syncInputsFromState() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('iconMoon').style.display = state.theme === 'light' ? 'block' : 'none';
+        document.getElementById('iconSun').style.display = state.theme === 'dark' ? 'block' : 'none';
+
+        renderInstantThemesGrid();
+        populateMonthDropdown();
+        document.getElementById('inputYear').value = state.year;
+        document.getElementById('selectLang').value = state.lang;
+        document.getElementById('weekStart').value = state.weekStart;
+        document.getElementById('toggleHijri').checked = state.showHijri;
+        document.getElementById('hijriOffset').value = state.hijriOffset;
+        document.getElementById('valHijriOffset').textContent = `${state.hijriOffset > 0 ? '+' : ''}${state.hijriOffset} Hari`;
+        document.getElementById('togglePasaran').checked = state.showPasaran;
+        document.getElementById('toggleWeekNumbers').checked = state.showWeekNumbers;
+        document.getElementById('toggleMonthlyNotesBox').checked = state.showMonthlyNotesBox;
+        document.getElementById('toggleFridayHoliday').checked = state.fridayHoliday;
+        document.getElementById('toggleAutoHolidays').checked = state.autoHolidays;
+
+        document.getElementById('customBrandText').value = state.brandText;
+        document.getElementById('customQuoteText').value = state.quoteText;
+        document.getElementById('customFooterText').value = state.footerText;
+        document.getElementById('headerAlign').value = state.headerAlign;
+
+        const hasPhoto = Boolean(state.photoDataUrl);
+        document.getElementById('photoControlsWrap').style.display = hasPhoto ? 'flex' : 'none';
+        document.getElementById('btnRemovePhoto').style.display = hasPhoto ? 'inline-flex' : 'none';
+        syncChipGroup('photoFitGrid', state.photoFit);
+        document.getElementById('photoX').value = state.photoX;
+        document.getElementById('valPhotoX').textContent = `${state.photoX}%`;
+        document.getElementById('photoY').value = state.photoY;
+        document.getElementById('valPhotoY').textContent = `${state.photoY}%`;
+        document.getElementById('photoScale').value = state.photoScale;
+        document.getElementById('valPhotoScale').textContent = `${state.photoScale}%`;
+        document.getElementById('photoRotate').value = state.photoRotate;
+        document.getElementById('valPhotoRotate').textContent = `${state.photoRotate}°`;
+        document.getElementById('photoBrightness').value = state.photoBrightness;
+        document.getElementById('valBrightness').textContent = `${state.photoBrightness}%`;
+        document.getElementById('photoContrast').value = state.photoContrast;
+        document.getElementById('valContrast').textContent = `${state.photoContrast}%`;
+        document.getElementById('photoSaturate').value = state.photoSaturate;
+        document.getElementById('valSaturate').textContent = `${state.photoSaturate}%`;
+        document.getElementById('photoBlur').value = state.photoBlur;
+        document.getElementById('valBlur').textContent = `${state.photoBlur}px`;
+
+        document.getElementById('topOrnament').value = state.topOrnament;
+        document.getElementById('frameStyle').value = state.frameStyle;
+        document.getElementById('cornerRadius').value = state.cornerRadius;
+        document.getElementById('valCornerRadius').textContent = `${state.cornerRadius}px`;
+        document.getElementById('toggleYearBadge').checked = state.yearBadge;
+
+        document.getElementById('bgBaseMode').value = state.bgBaseMode;
+        document.getElementById('bgColor1').value = state.bgColor1;
+        document.getElementById('hexBgColor1').textContent = state.bgColor1;
+        document.getElementById('bgColor2').value = state.bgColor2;
+        document.getElementById('hexBgColor2').textContent = state.bgColor2;
+        document.getElementById('bgColor3').value = state.bgColor3;
+        document.getElementById('hexBgColor3').textContent = state.bgColor3;
+        document.getElementById('toggleThirdColor').checked = state.useThirdColor;
+        document.getElementById('gradAngle').value = state.gradAngle;
+        document.getElementById('valGradAngle').textContent = `${state.gradAngle}°`;
+        document.getElementById('patternType').value = state.patternType;
+        document.getElementById('patternColor').value = state.patternColor;
+        document.getElementById('hexPatternColor').textContent = state.patternColor;
+        document.getElementById('patternOpacity').value = state.patternOpacity;
+        document.getElementById('valPatternOpacity').textContent = `${state.patternOpacity}%`;
+        document.getElementById('patternScale').value = state.patternScale;
+        document.getElementById('valPatternScale').textContent = `${state.patternScale}px`;
+        document.getElementById('overlayColor').value = state.overlayColor;
+        document.getElementById('hexOverlayColor').textContent = state.overlayColor;
+        document.getElementById('overlayOpacity').value = state.overlayOpacity;
+        document.getElementById('valOverlayOpacity').textContent = `${state.overlayOpacity}%`;
+
+        document.getElementById('fontFamily').value = state.fontFamily;
+        document.getElementById('titleFontSize').value = state.titleFontSize;
+        document.getElementById('valTitleSize').textContent = `${state.titleFontSize}px`;
+        document.getElementById('dateFontSize').value = state.dateFontSize;
+        document.getElementById('valDateSize').textContent = `${state.dateFontSize}px`;
+        document.getElementById('textColorMain').value = state.textColorMain;
+        document.getElementById('hexTextMain').textContent = state.textColorMain;
+        document.getElementById('textColorHoliday').value = state.textColorHoliday;
+        document.getElementById('hexTextHoliday').textContent = state.textColorHoliday;
+        document.getElementById('textColorFriday').value = state.textColorFriday;
+        document.getElementById('hexTextFriday').textContent = state.textColorFriday;
+        document.getElementById('accentSheetColor').value = state.accentSheetColor;
+        document.getElementById('hexAccentSheet').textContent = state.accentSheetColor;
+
+        document.getElementById('paperFormat').value = state.paperFormat;
+        document.getElementById('paperMargin').value = state.paperMargin;
+        document.getElementById('valPaperMargin').textContent = `${state.paperMargin}mm`;
+        document.getElementById('toggleCropMarks').checked = state.cropMarks;
+
+        syncChipGroup('layoutGrid', state.layout);
+        syncChipGroup('photoShapeGrid', state.photoShape);
+        syncChipGroup('cellStyleGrid', state.cellStyle);
+        syncChipGroup('holidayMarkerGrid', state.holidayMarker);
+        syncChipGroup('printModeGrid', state.printMode);
+
+        renderCustomEventsList();
+        renderPresetsList();
+      }
+
+      function syncChipGroup(containerId, activeVal) {
+        document.querySelectorAll(`#${containerId} .option-chip`).forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.val === activeVal);
+        });
+      }
+
+      function updateState(patch, rerender = true) {
+        Object.assign(state, patch);
+        saveState();
+        if (rerender) renderAllSheets();
+      }
+
+      function bindEvents() {
+        // Preset Tema Instan 1-Klik
+        document.getElementById('instantThemeGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-theme-preset]');
+          if (!btn) return;
+          const preset = INSTANT_THEMES.find(t => t.id === btn.dataset.themePreset);
+          if (!preset) return;
+          state = { ...state, ...preset.patch, activePresetId: preset.id };
+          syncInputsFromState();
+          updateState({});
+          showToast(`Tema "${preset.name}" diterapkan!`);
+        });
+
+        // Navigasi Tab Docked Panel Bawah
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dock = document.getElementById('editorDock');
+            if (dock.classList.contains('collapsed')) {
+              dock.classList.remove('collapsed');
+              setTimeout(applyPreviewZoom, 260);
+            }
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+          });
+        });
+
+        document.getElementById('btnToggleDock').addEventListener('click', () => {
+          const dock = document.getElementById('editorDock');
+          dock.classList.toggle('collapsed');
+          const icon = document.getElementById('iconDockChevron');
+          icon.style.transform = dock.classList.contains('collapsed') ? 'rotate(180deg)' : 'rotate(0deg)';
+          setTimeout(applyPreviewZoom, 260);
+        });
+
+        // Fullscreen Preview
+        document.getElementById('btnFullscreenPreview').addEventListener('click', () => {
+          document.getElementById('fullscreenOverlay').classList.add('active');
+          renderFullscreenPreview();
+        });
+        document.getElementById('btnCloseFullscreen').addEventListener('click', () => {
+          document.getElementById('fullscreenOverlay').classList.remove('active');
+        });
+        document.getElementById('btnFsPrevMonth').addEventListener('click', () => document.getElementById('btnPrevMonth').click());
+        document.getElementById('btnFsNextMonth').addEventListener('click', () => document.getElementById('btnNextMonth').click());
+
+        // Tema Gelap / Terang
+        document.getElementById('btnThemeToggle').addEventListener('click', () => {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          syncInputsFromState();
+          saveState();
+        });
+
+        // Navigasi Bulan Stage
+        document.getElementById('btnPrevMonth').addEventListener('click', () => {
+          if (state.month === 0) {
+            state.month = 11;
+            state.year -= 1;
+          } else {
+            state.month -= 1;
+          }
+          syncInputsFromState();
+          updateState({});
+        });
+
+        document.getElementById('btnNextMonth').addEventListener('click', () => {
+          if (state.month === 11) {
+            state.month = 0;
+            state.year += 1;
+          } else {
+            state.month += 1;
+          }
+          syncInputsFromState();
+          updateState({});
+        });
+
+        // Kontrol Zoom
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+          zoomMode = zoomMode === 'auto' ? 85 : Math.min(180, zoomMode + 15);
+          applyPreviewZoom();
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+          zoomMode = zoomMode === 'auto' ? 50 : Math.max(25, zoomMode - 15);
+          applyPreviewZoom();
+        });
+        document.getElementById('btnZoomFit').addEventListener('click', () => {
+          zoomMode = 'auto';
+          applyPreviewZoom();
+        });
+
+        window.addEventListener('resize', () => {
+          if (zoomMode === 'auto') applyPreviewZoom();
+          if (document.getElementById('fullscreenOverlay').classList.contains('active')) {
+            renderFullscreenPreview();
+          }
+        });
+
+        // Cetak & PNG
+        document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
+        document.getElementById('btnPrintFromTab').addEventListener('click', () => window.print());
+        document.getElementById('btnExportPNG').addEventListener('click', exportSheetToPng);
+        document.getElementById('btnPngFromTab').addEventListener('click', exportSheetToPng);
+
+        // Chip Selectors
+        const chipGroups = [
+          ['layoutGrid', 'layout'],
+          ['photoShapeGrid', 'photoShape'],
+          ['cellStyleGrid', 'cellStyle'],
+          ['holidayMarkerGrid', 'holidayMarker'],
+          ['printModeGrid', 'printMode']
+        ];
+        chipGroups.forEach(([gridId, key]) => {
+          document.querySelectorAll(`#${gridId} .option-chip`).forEach(chip => {
+            chip.addEventListener('click', () => {
+              syncChipGroup(gridId, chip.dataset.val);
+              updateState({ [key]: chip.dataset.val });
+            });
+          });
+        });
+
+        // Potongan foto
+        document.querySelectorAll('#photoFitGrid .option-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            syncChipGroup('photoFitGrid', chip.dataset.val);
+            updateState({ photoFit: chip.dataset.val });
+          });
+        });
+        document.getElementById('btnResetCrop').addEventListener('click', () => {
+          Object.assign(state, { photoX: 0, photoY: 0, photoScale: 100, photoRotate: 0 });
+          syncInputsFromState();
+          updateState({});
+        });
+
+        // Unggah Foto
+        document.getElementById('photoUploadInput').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const month = state.month;
+          try {
+            const src = await readPhoto(file);
+            monthPhotos[month] = { ...NO_PHOTO, photoDataUrl: src };
+            shownMonth = null;
+            persistPhotos();
+            renderAllSheets();
+            showToast('Foto dimuat. Seret di kalender untuk mengatur posisi.');
+          } catch (_) {
+            showToast('Format foto ini tidak bisa dibaca. Coba JPG atau PNG.');
+          }
+        });
+
+        document.getElementById('photoBulkInput').addEventListener('change', async (e) => {
+          const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 12);
+          e.target.value = '';
+          if (!files.length) return;
+          showToast('Memuat foto...');
+          let ok = 0;
+          for (let i = 0; i < files.length; i++) {
+            try {
+              monthPhotos[i] = { ...NO_PHOTO, photoDataUrl: await readPhoto(files[i]) };
+              ok++;
+            } catch (_) {}
+          }
+          shownMonth = null;
+          persistPhotos();
+          renderAllSheets();
+          showToast(`${ok} dari ${files.length} foto terpasang, diurutkan menurut nama file.`);
+        });
+
+        document.getElementById('btnPhotoAll').addEventListener('click', () => {
+          if (!state.photoDataUrl) return;
+          if (!window.confirm('Ganti foto semua bulan dengan foto ini?')) return;
+          storeShownPhoto();
+          for (let m = 0; m < 12; m++) monthPhotos[m] = { ...monthPhotos[state.month] };
+          persistPhotos();
+          renderAllSheets();
+        });
+
+        document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+          state.photoDataUrl = '';
+          document.getElementById('photoUploadInput').value = '';
+          syncInputsFromState();
+          updateState({});
+          showToast('Foto dihapus.');
+        });
+
+        // Binding Range
+        const rangeBindings = [
+          ['cornerRadius', 'cornerRadius', 'valCornerRadius', 'px'],
+          ['photoX', 'photoX', 'valPhotoX', '%'],
+          ['photoY', 'photoY', 'valPhotoY', '%'],
+          ['photoScale', 'photoScale', 'valPhotoScale', '%'],
+          ['photoRotate', 'photoRotate', 'valPhotoRotate', '°'],
+          ['photoBrightness', 'photoBrightness', 'valBrightness', '%'],
+          ['photoContrast', 'photoContrast', 'valContrast', '%'],
+          ['photoSaturate', 'photoSaturate', 'valSaturate', '%'],
+          ['photoBlur', 'photoBlur', 'valBlur', 'px'],
+          ['gradAngle', 'gradAngle', 'valGradAngle', '°'],
+          ['patternOpacity', 'patternOpacity', 'valPatternOpacity', '%'],
+          ['patternScale', 'patternScale', 'valPatternScale', 'px'],
+          ['overlayOpacity', 'overlayOpacity', 'valOverlayOpacity', '%'],
+          ['titleFontSize', 'titleFontSize', 'valTitleSize', 'px'],
+          ['dateFontSize', 'dateFontSize', 'valDateSize', 'px'],
+          ['paperMargin', 'paperMargin', 'valPaperMargin', 'mm']
+        ];
+
+        rangeBindings.forEach(([elId, stateKey, badgeId, unit]) => {
+          document.getElementById(elId).addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            document.getElementById(badgeId).textContent = `${val}${unit}`;
+            updateState({ [stateKey]: val });
+          });
+        });
+
+        document.getElementById('hijriOffset').addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          document.getElementById('valHijriOffset').textContent = `${val > 0 ? '+' : ''}${val} Hari`;
+          updateState({ hijriOffset: val });
+        });
+
+        const colorBindings = [
+          ['bgColor1', 'bgColor1', 'hexBgColor1'],
+          ['bgColor2', 'bgColor2', 'hexBgColor2'],
+          ['bgColor3', 'bgColor3', 'hexBgColor3'],
+          ['patternColor', 'patternColor', 'hexPatternColor'],
+          ['overlayColor', 'overlayColor', 'hexOverlayColor'],
+          ['textColorMain', 'textColorMain', 'hexTextMain'],
+          ['textColorHoliday', 'textColorHoliday', 'hexTextHoliday'],
+          ['textColorFriday', 'textColorFriday', 'hexTextFriday'],
+          ['accentSheetColor', 'accentSheetColor', 'hexAccentSheet']
+        ];
+
+        colorBindings.forEach(([elId, stateKey, hexId]) => {
+          document.getElementById(elId).addEventListener('input', (e) => {
+            document.getElementById(hexId).textContent = e.target.value;
+            updateState({ [stateKey]: e.target.value });
+          });
+        });
+
+        document.getElementById('newEventColor').addEventListener('input', (e) => {
+          document.getElementById('hexNewEventColor').textContent = e.target.value;
+        });
+
+        const directBindings = [
+          ['topOrnament', 'topOrnament', 'change'],
+          ['frameStyle', 'frameStyle', 'change'],
+          ['bgBaseMode', 'bgBaseMode', 'change'],
+          ['patternType', 'patternType', 'change'],
+          ['selectMonth', 'month', 'change', Number],
+          ['inputYear', 'year', 'input', Number],
+          ['selectLang', 'lang', 'change'],
+          ['weekStart', 'weekStart', 'change', Number],
+          ['customBrandText', 'brandText', 'input'],
+          ['customQuoteText', 'quoteText', 'input'],
+          ['customFooterText', 'footerText', 'input'],
+          ['headerAlign', 'headerAlign', 'change'],
+          ['fontFamily', 'fontFamily', 'change'],
+          ['paperFormat', 'paperFormat', 'change']
+        ];
+
+        directBindings.forEach(([elId, stateKey, evt, parser]) => {
+          document.getElementById(elId).addEventListener(evt, (e) => {
+            const val = parser ? parser(e.target.value) : e.target.value;
+            if (stateKey === 'lang') {
+              state.lang = val;
+              populateMonthDropdown();
+            }
+            updateState({ [stateKey]: val });
+          });
+        });
+
+        const toggleBindings = [
+          ['toggleYearBadge', 'yearBadge'],
+          ['toggleThirdColor', 'useThirdColor'],
+          ['toggleHijri', 'showHijri'],
+          ['togglePasaran', 'showPasaran'],
+          ['toggleWeekNumbers', 'showWeekNumbers'],
+          ['toggleMonthlyNotesBox', 'showMonthlyNotesBox'],
+          ['toggleFridayHoliday', 'fridayHoliday'],
+          ['toggleAutoHolidays', 'autoHolidays'],
+          ['toggleCropMarks', 'cropMarks']
+        ];
+        toggleBindings.forEach(([elId, stateKey]) => {
+          document.getElementById(elId).addEventListener('change', (e) => {
+            updateState({ [stateKey]: e.target.checked });
+          });
+        });
+
+        // Manajemen Acara Kustom
+        document.getElementById('newEventDate').value = `${state.year}-${String(state.month + 1).padStart(2, '0')}-15`;
+
+        function resetEventForm() {
+          editingEventId = null;
+          document.getElementById('newEventTitle').value = '';
+          document.getElementById('eventFormHeading').textContent = 'Tambah Tanggal Merah / Agenda Pribadi';
+          document.getElementById('btnAddEventLabel').textContent = 'Tambahkan ke Kalender';
+          document.getElementById('btnCancelEditEvent').style.display = 'none';
+        }
+
+        document.getElementById('btnCancelEditEvent').addEventListener('click', resetEventForm);
+
+        document.getElementById('btnAddEvent').addEventListener('click', () => {
+          const dateVal = document.getElementById('newEventDate').value;
+          const typeVal = document.getElementById('newEventType').value;
+          const colorVal = document.getElementById('newEventColor').value;
+          const titleVal = document.getElementById('newEventTitle').value.trim();
+          if (!dateVal || !titleVal) {
+            showToast('Isi tanggal dan keterangan kegiatan terlebih dahulu.');
+            return;
+          }
+
+          if (editingEventId) {
+            const idx = state.customEvents.findIndex(item => item.id === editingEventId);
+            if (idx !== -1) {
+              state.customEvents[idx] = { id: editingEventId, date: dateVal, type: typeVal, color: colorVal, title: titleVal };
+            }
+            resetEventForm();
+            showToast('Agenda diperbarui.');
+          } else {
+            state.customEvents.push({
+              id: Date.now().toString(36),
+              date: dateVal,
+              type: typeVal,
+              color: colorVal,
+              title: titleVal
+            });
+            document.getElementById('newEventTitle').value = '';
+            showToast('Agenda ditambahkan ke kalender.');
+          }
+
+          renderCustomEventsList();
+          updateState({});
+        });
+
+        document.getElementById('customEventsList').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-event]');
+          const editBtn = e.target.closest('[data-edit-event]');
+          if (delBtn) {
+            const id = delBtn.dataset.delEvent;
+            state.customEvents = state.customEvents.filter(item => item.id !== id);
+            if (editingEventId === id) resetEventForm();
+            renderCustomEventsList();
+            updateState({});
+            showToast('Agenda dihapus.');
+          } else if (editBtn) {
+            const id = editBtn.dataset.editEvent;
+            const target = state.customEvents.find(item => item.id === id);
+            if (target) {
+              editingEventId = id;
+              document.getElementById('newEventDate').value = target.date;
+              document.getElementById('newEventType').value = target.type;
+              document.getElementById('newEventColor').value = target.color || '#dc2626';
+              document.getElementById('hexNewEventColor').textContent = target.color || '#DC2626';
+              document.getElementById('newEventTitle').value = target.title;
+              document.getElementById('eventFormHeading').textContent = 'Edit Agenda Terpilih';
+              document.getElementById('btnAddEventLabel').textContent = 'Simpan Perubahan';
+              document.getElementById('btnCancelEditEvent').style.display = 'inline-flex';
+            }
+          }
+        });
+
+        // Manajemen Preset & JSON
+        document.getElementById('btnSavePreset').addEventListener('click', () => {
+          const nameInput = document.getElementById('presetNameInput');
+          const name = nameInput.value.trim() || `Desain ${new Date().toLocaleTimeString('id-ID')}`;
+          let presets = [];
+          try { presets = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); } catch (e) {}
+          const snapshot = { ...state, photoDataUrl: '' };
+          presets.unshift({ name, data: snapshot });
+          localStorage.setItem(PRESETS_KEY, JSON.stringify(presets.slice(0, 12)));
+          nameInput.value = '';
+          renderPresetsList();
+          showToast(`Preset "${name}" disimpan.`);
+        });
+
+        document.getElementById('presetList').addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('[data-load-preset]');
+          const delBtn = e.target.closest('[data-del-preset]');
+          let presets = [];
+          try { presets = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); } catch (err) {}
+
+          if (loadBtn) {
+            const idx = Number(loadBtn.dataset.loadPreset);
+            if (presets[idx]) {
+              state = { ...structuredClone(DEFAULT_STATE), ...presets[idx].data };
+              shownMonth = null;
+              syncInputsFromState();
+              updateState({});
+              showToast(`Preset "${presets[idx].name}" diterapkan.`);
+            }
+          } else if (delBtn) {
+            const idx = Number(delBtn.dataset.delPreset);
+            presets.splice(idx, 1);
+            localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+            renderPresetsList();
+          }
+        });
+
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `KalenderStudio-Konfigurasi-${state.year}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Konfigurasi JSON diekspor.');
+        });
+
+        document.getElementById('importJSONInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+              shownMonth = null;
+              syncInputsFromState();
+              updateState({});
+              showToast('Konfigurasi JSON berhasil dimuat!');
+            } catch (err) {
+              showToast('File JSON tidak valid.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          state = structuredClone(DEFAULT_STATE);
+          monthPhotos = {};
+          shownMonth = null;
+          persistPhotos();
+          syncInputsFromState();
+          updateState({});
+          showToast('Semua pengaturan dikembalikan ke awal.');
+        });
+      }
+
+      /* ========================================================================
+         8. HELPER FUNGSI & INISIALISASI
+         ======================================================================== */
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      if (!localStorage.getItem(STORAGE_KEY) && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        state.theme = 'dark';
+      }
+
+      syncInputsFromState();
+      bindEvents();
+      initCanvasPhotoDrag();
+      initMonthPhotos();
+    })();
+  </script>
+</body>
+</html>
