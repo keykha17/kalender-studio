@@ -1293,6 +1293,7 @@
             <div class="control-card">
               <div class="card-title">8 Preset Tema Estetik 1-Klik</div>
               <div class="option-grid" id="instantThemeGrid"></div>
+              <button type="button" class="neu-btn" id="btnThemeReset">Kembalikan Tema Ini ke Awal</button>
             </div>
 
             <div class="control-card">
@@ -2026,6 +2027,10 @@
       const DEFAULT_STATE = {
         theme: 'light',
         activePresetId: 'galeri-nusantara',
+        themeEdits: {},        // ubahan pengguna, disimpan terpisah untuk tiap tema
+        themeDirty: false,
+        themeFixed: false,
+        paperBeforeTheme: '',
         month: now.getMonth(),
         year: now.getFullYear(),
         lang: 'id',
@@ -3235,7 +3240,39 @@
         });
       }
 
+      /* Setelan tampilan yang menjadi milik tema */
+      const DESIGN_KEYS = ['headerAlign', 'layout', 'photoShape', 'cellStyle', 'holidayMarker', 'topOrnament', 'frameStyle',
+        'cornerRadius', 'yearBadge', 'bgBaseMode', 'bgColor1', 'bgColor2', 'bgColor3', 'useThirdColor', 'gradAngle',
+        'patternType', 'patternColor', 'patternOpacity', 'patternScale', 'overlayColor', 'overlayOpacity', 'fontFamily',
+        'titleFontSize', 'dateFontSize', 'textColorMain', 'textColorHoliday', 'textColorFriday', 'accentSheetColor'];
+
+      function pickDesign(source) {
+        return Object.fromEntries(DESIGN_KEYS.filter(k => k in source).map(k => [k, source[k]]));
+      }
+
+      function applyTheme(preset) {
+        if (state.themeDirty) state.themeEdits[state.activePresetId] = pickDesign(state);
+        const saved = state.themeEdits[preset.id];
+        // Mulai dari setelan dasar yang lengkap agar tidak ada sisa tema sebelumnya
+        Object.assign(state, pickDesign(DEFAULT_STATE), pickDesign(preset.patch), saved);
+
+        const forced = preset.patch.paperFormat;
+        if (forced) {
+          if (state.paperFormat !== forced) state.paperBeforeTheme = state.paperFormat;
+          state.paperFormat = forced;
+        } else if (state.paperFormat === 'desk-l' && (state.paperBeforeTheme || !state.themeFixed)) {
+          state.paperFormat = state.paperBeforeTheme || DEFAULT_STATE.paperFormat;
+          state.paperBeforeTheme = '';
+        }
+
+        state.activePresetId = preset.id;
+        state.themeDirty = Boolean(saved);
+        state.themeFixed = true;
+      }
+
       function updateState(patch, rerender = true) {
+        if (DESIGN_KEYS.some(k => k in patch)) state.themeDirty = true;
+        if ('paperFormat' in patch) state.paperBeforeTheme = '';
         Object.assign(state, patch);
         saveState();
         if (rerender) renderAllSheets();
@@ -3248,10 +3285,21 @@
           if (!btn) return;
           const preset = INSTANT_THEMES.find(t => t.id === btn.dataset.themePreset);
           if (!preset) return;
-          state = { ...state, ...preset.patch, activePresetId: preset.id };
+          applyTheme(preset);
           syncInputsFromState();
           updateState({});
           showToast(`Tema "${preset.name}" diterapkan!`);
+        });
+
+        document.getElementById('btnThemeReset').addEventListener('click', () => {
+          const preset = INSTANT_THEMES.find(t => t.id === state.activePresetId);
+          if (!preset) return;
+          delete state.themeEdits[preset.id];
+          state.themeDirty = false;
+          applyTheme(preset);
+          syncInputsFromState();
+          updateState({});
+          showToast(`Tema "${preset.name}" kembali ke awal.`);
         });
 
         // Navigasi Tab Docked Panel Bawah
